@@ -24,6 +24,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -90,7 +91,14 @@ public class NativeBridge {
     private JSONObject statusJson() {
         JSONObject s = new JSONObject();
         try {
+            /* accessibility 只代表「系统设置里的开关是开着的」；
+               accessibilityConnected 才是「系统真的把服务绑上了、守护在跑」。
+               荣耀/华为这类会杀后台的 ROM 上，前者为 true、后者为 false 是最常见的
+               故障形态，界面必须能区分，否则用户以为一切正常。 */
             s.put("accessibility", a11yEnabled());
+            s.put("accessibilityConnected", GuardState.accessibilityConnected);
+            s.put("vendor", Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.toLowerCase(Locale.US));
+            s.put("sdk", Build.VERSION.SDK_INT);
             s.put("sms", smsGranted());
             s.put("screenOn", true);
             s.put("notify", ShadeNotify.granted(act));

@@ -4,8 +4,11 @@ import android.Manifest;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.webkit.WebView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -21,6 +24,8 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // super 之后再注册，保证我们在 Capacitor 自带的返回处理之前拿到事件
+        installBackHandler();
         try {
             web = getBridge().getWebView();
             web.setBackgroundColor(Color.parseColor("#EEF4FA"));
@@ -79,21 +84,49 @@ public class MainActivity extends BridgeActivity {
         web.evaluateJavascript(js, null);
     }
 
-    /** 系统返回键先问前端要不要接管（技能详情 → 回列表），前端说没接管才退出。 */
-    @Override
-    public void onBackPressed() {
+    /* ---------------- 返回手势 ---------------- */
+    /* Android 16（API 36）起，targetSdk 36 的应用不再收到 onBackPressed()，也不再有
+       KEYCODE_BACK 事件——返回统一走 OnBackPressedDispatcher。旧实现在新系统上完全
+       不执行，于是侧滑就成了系统默认的「退出应用」。
+       这里用 OnBackPressedCallback 接管每一次返回：回调里先问前端要不要消费，前端
+       说不要才真正 finish。回调本身是消费的，所以系统不会抢在我们判断之前退出。 */
+    private volatile boolean backPending = false;
+
+    private final Runnable backTimeout = () -> {
+        if (backPending) {
+            backPending = false;
+            finish();
+        }
+    };
+
+    private void installBackHandler() {
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                askFrontThenExit();
+            }
+        });
+    }
+
+    /** 问前端「这一下返回你接不接」；接就什么都不做，不接才退出。 */
+    private void askFrontThenExit() {
         if (web == null) {
-            exitApp();
+            finish();
             return;
         }
+        // 上一次判断还没回来：忽略这次，别连按两下就退出
+        if (backPending) return;
+        backPending = true;
+        final Handler h = new Handler(Looper.getMainLooper());
+        h.postDelayed(backTimeout, 900);
         web.evaluateJavascript(
                 "(function(){try{return !!(window.__androidBack&&window.__androidBack());}catch(e){return false;}})()",
                 value -> {
-                    if (!"true".equals(value)) runOnUiThread(this::exitApp);
+                    h.removeCallbacks(backTimeout);
+                    if (!backPending) return;
+                    backPending = false;
+                    // WebView 还在加载时拿到的是 "null"，这时退出正是预期
+                    if (!"true".equals(value)) finish();
                 });
-    }
-
-    private void exitApp() {
-        super.onBackPressed();
     }
 }
