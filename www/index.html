@@ -469,9 +469,6 @@ body[data-theme="ios"] #page-diary{--dy-solid:#f2f2f7}
 #page-diary .dy-topbar{display:flex;align-items:center;gap:10px;padding:4px 0 10px}
 #page-diary .dy-brand{margin-right:auto;display:flex;align-items:center;min-width:0}
 #page-diary .dy-brand small{font-size:var(--fs-13);color:var(--dy-muted);letter-spacing:.3px;font-weight:500}
-#page-diary .dy-theme-btn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;border:1px solid var(--dy-line);background:var(--dy-card);color:var(--dy-muted);padding:0;flex:none}
-#page-diary .dy-theme-btn:hover{color:var(--dy-ink);border-color:var(--dy-accent)}
-#page-diary .dy-theme-btn:active{transform:scale(.94)}
 #page-diary .dy-stats{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;padding:10px 2px 6px;color:var(--dy-muted);font-size:var(--fs-13)}
 #page-diary .dy-stats>span{display:inline-flex;align-items:baseline;gap:3px}
 #page-diary .dy-stats>span+span::before{content:"·";margin-right:11px;color:var(--dy-line);font-weight:700}
@@ -949,6 +946,14 @@ textarea.auto{resize:none;overflow-y:hidden}
 .lv-danger-zone{display:flex;justify-content:center;padding:6px 0 2px}
 .lv-del{background:none;border:none;color:var(--ink-2);font-family:inherit;font-size:var(--fs-12);padding:10px 14px;border-radius:10px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
 .lv-del:hover{color:var(--danger);text-decoration-color:var(--danger)}
+/* 成本页：到了寿命的物品收进归档，默认折叠，不占主列表的位置 */
+.item-arch>summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;
+  font-size:var(--fs-13);font-weight:600;color:var(--ink-1)}
+.item-arch>summary::-webkit-details-marker{display:none}
+.item-arch>summary::after{content:"›";color:var(--ink-2);font-size:var(--fs-15);line-height:1;
+  transform:rotate(90deg);transition:transform .18s}
+.item-arch[open]>summary::after{transform:rotate(-90deg)}
+.item-arch .card{background:var(--card2);border-color:transparent;box-shadow:none}
 /* ============ 体验：目标与记忆 ============ */
 /* 入口卡：生命卡下面一张窄卡，不占主视觉 */
 .exp-entry{display:flex;align-items:center;gap:12px;cursor:pointer}
@@ -970,8 +975,10 @@ textarea.auto{resize:none;overflow-y:hidden}
 
 /* 单条体验 */
 .exp-card{border:1px solid var(--line);border-radius:14px;background:var(--card);
-  padding:12px;margin-bottom:10px;cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.04)}
+  padding:12px;margin-bottom:10px;cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.04);
+  display:flex;align-items:stretch;gap:12px}
 .exp-card.want{border-style:dashed;background:transparent;box-shadow:none}
+.exp-body{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
 .exp-h{display:flex;align-items:flex-start;gap:8px}
 .exp-card h4{margin:0;font-size:var(--fs-15);font-weight:700;line-height:1.45;flex:1;color:var(--ink-1)}
 .exp-card.want h4{color:var(--ink-2);font-weight:600}
@@ -982,8 +989,12 @@ textarea.auto{resize:none;overflow-y:hidden}
 .exp-meta b{font-weight:600;color:var(--ink-2)}
 .exp-note{margin-top:8px;font-size:var(--fs-13);color:var(--ink-1);line-height:1.72;
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.exp-cover{margin-top:9px;border-radius:11px;overflow:hidden;aspect-ratio:2/1;background:var(--card2)}
-.exp-cover img{width:100%;height:100%;object-fit:cover;display:block}
+/* 缩略图占满卡片右侧整条高度：高度 = 左侧文字块的高度（渲染后由 expFitCover 量出来写死），
+   宽度跟着高度走，保持正方形，白圈只留 2px。104px 是没脚本时的兜底尺寸。 */
+.exp-cover{position:relative;flex:0 0 auto;width:104px;height:104px;align-self:center;
+  border-radius:12px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.exp-cover img{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);
+  object-fit:cover;display:block;border-radius:10px}
 
 /* 编辑器 */
 .exp-status{display:flex;gap:6px;margin-top:6px}
@@ -1000,6 +1011,29 @@ textarea.auto{resize:none;overflow-y:hidden}
   justify-content:center;gap:2px;cursor:pointer;font-size:var(--fs-11);font-family:inherit}
 .exp-imgs .add:hover{border-color:var(--accent);color:var(--accent)}
 .exp-tip{font-size:var(--fs-11);color:var(--ink-2);margin-top:7px;line-height:1.6}
+/* ---- 体验详情：读的不是表单，是那一次的记录 ---- */
+.expd-bar{display:flex;align-items:center;justify-content:flex-end;margin-bottom:12px}
+.expd-bar .expd-edit{background:none;border:1px solid var(--line);border-radius:9px;
+  padding:6px 14px;color:var(--ink-2);font-family:inherit;font-size:var(--fs-12);
+  cursor:pointer;white-space:nowrap}
+.expd-bar .expd-edit:hover{border-color:var(--accent);color:var(--accent)}
+.expd-hero{width:100%;border-radius:16px;overflow:hidden;background:var(--card2)}
+.expd-hero img{width:100%;display:block}
+.expd-title{font-size:var(--fs-22);font-weight:800;line-height:1.35;letter-spacing:-.02em;margin:16px 0 0}
+.expd-meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:9px;
+  font-size:var(--fs-12);color:var(--ink-2)}
+.expd-meta b{font-weight:600}
+.expd-meta i{font-style:normal;opacity:.38}
+.expd-note{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);
+  font-size:var(--fs-15);line-height:1.85;color:var(--ink-1);white-space:pre-wrap;word-break:break-word}
+.expd-photos{display:flex;flex-direction:column;gap:14px;margin-top:22px}
+.expd-photos img{width:100%;display:block;border-radius:16px;background:var(--card2);
+  min-height:90px;cursor:zoom-in}
+.expd-foot{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);text-align:center}
+/* 全屏看图：点一下退出 */
+.expv{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.95);display:flex;
+  align-items:center;justify-content:center;padding:14px;animation:fadein .18s ease}
+.expv img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
 </style>
 </head>
 <body>
@@ -1023,6 +1057,8 @@ textarea.auto{resize:none;overflow-y:hidden}
       <div class="t1 yi-brand">意</div>
       <div class="t2" id="pageTitle">技能</div>
     </div>
+    <button id="dyBtnTheme" class="topicon" title="切换主题" aria-label="切换主题"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="17.5" cy="10.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="6.5" cy="12.5" r="1.2" fill="currentColor" stroke="none"/><path d="M12 2a10 10 0 1 0 0 20c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a6 6 0 0 0 6-6c0-4.9-4.5-8.6-10-8.6z"/></svg></button>
+    <button id="topSyncBtn" class="topicon" title="快速同步 · 数据管理" aria-label="快速同步" onclick="openDataModal()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
     <button id="dyBtnSettings" class="topicon hidden" title="设置与备份" aria-label="设置与备份"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   </header>
 
@@ -1075,7 +1111,6 @@ textarea.auto{resize:none;overflow-y:hidden}
     <section class="page" id="page-diary">
       <div class="dy-topbar">
         <div class="dy-brand"><small id="dyTodayLabel"></small></div>
-        <button class="dy-btn-ghost dy-theme-btn" id="dyBtnTheme" title="切换主题" aria-label="切换主题"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="17.5" cy="10.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="6.5" cy="12.5" r="1.2" fill="currentColor" stroke="none"/><path d="M12 2a10 10 0 1 0 0 20c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16a6 6 0 0 0 6-6c0-4.9-4.5-8.6-10-8.6z"/></svg></button>
         <button class="dy-btn-primary" id="dyBtnNew">写日记</button>
       </div>
       <div class="dy-vseg" id="dyViewSeg">
@@ -1155,7 +1190,7 @@ textarea.auto{resize:none;overflow-y:hidden}
               </div>
               <p class="dy-note" style="margin-top:11px">
                 所有数据只存在这台设备（本地存储），不会上传到任何服务器。换设备或清理站点数据会丢记录，建议每周在<b>数据管理</b>里导出一次。<br>
-                体验里的原图不进备份，但上传时会同时存一份到相册 <b>图片 › 意</b> —— 换手机时相册跟着走，还原数据后，在体验页底部点「从相册找回照片」即可原样归位。
+                体验里的原图不进备份，但上传时会同时存一份到相册 <b>图片 › 意</b> —— 换手机时相册跟着走，还原数据后照片会自动找回来。
               </p>
               <p class="dy-note" id="dyStorageInfo" style="margin-top:5px"></p>
             </div>
@@ -2116,6 +2151,8 @@ function showBackBtn(){ $('#backBtn').classList.remove('hidden'); }
 function goBack(){
   /* 「意」是从技能页剩余时间卡进入的子页，不在底部导航里 */
   if(currentPage==='yi'){ switchPage('skill'); return; }
+  /* 体验详情：先退回时间轴，别一下跳回健康主页 */
+  if(expViewId){ closeExpDetail(); return; }
   resetSubViews(); renderCurrentPage();
 }
 
@@ -3681,10 +3718,7 @@ const Yi = (function(){
         <button class="btn btn-ghost" style="flex:1" onclick="Yi.syncDown()">下载 / 恢复</button>
       </div>
       ${s.pendingDown?`<div class="yi-confirm">云端数据已读到本机，确认覆盖？会覆盖技能、财富（含短信自动记的账）、健康、职业、日记与「意」的设置。<div class="row" style="gap:8px;margin-top:9px"><button class="yi-btn" onclick="Yi.syncDownYes()">确认覆盖</button><button class="yi-btn ghost" onclick="Yi.syncDownNo()">取消</button></div></div>`:''}
-      <div class="yi-sync"><b>上次上传：</b>${j.lastUp?stamp(j.lastUp):'还没有'}　<b>上次恢复：</b>${j.lastDown?stamp(j.lastDown):'还没有'}<br>
-        云端一个文件：<span class="yi-code">我的坚果云 / ${JGY_FOLDER} / lifegame-backup.json</span>，内容和「导出全部数据」一样（技能 / 财富流水 / 日记 / 意设置）。<br>
-        坚果云<b>根目录不能直接放文件</b>，所以固定放在 <span class="yi-code">${JGY_FOLDER}</span> 文件夹里；没有这个文件夹时上传会尝试自动新建，建不出来就先在坚果云里手动建一个同名文件夹。<br>
-        上传会直接替换云端那一份，不在云端留历史版本 —— 想留痕先「导出全部数据」存本机。
+      <div class="yi-sync"><b>上次上传：</b>${j.lastUp?stamp(j.lastUp):'还没有'}　<b>上次恢复：</b>${j.lastDown?stamp(j.lastDown):'还没有'}
         ${j.backups.length?`<div class="yi-backup">本机上传记录：<br>${j.backups.slice(0,4).map(b=>'· '+esc(b)+'<br>').join('')}</div>`:''}
       </div>
     </div>`;
@@ -4806,30 +4840,72 @@ function itemRemainDays(it){
   const used = daysBetween(it.buyDate, todayStr());
   return Math.max(0, it.lifeDays - used);
 }
+/* 已归档：手动点了「寿命到期」，或者寿命自然走完（剩余 0 天） */
+function itemArchived(it){ return !!it.retired || itemRemainDays(it)<=0; }
+/* 到期日 = 购买日 + 预期寿命（用 UTC 算，避免时区把日期挪一天） */
+function itemEndDate(it){
+  const p=String(it.buyDate||'').split('-');
+  if(p.length<3) return it.buyDate||'';
+  const t=Date.UTC(Number(p[0]), Number(p[1])-1, Number(p[2])) + Math.max(1, it.lifeDays)*86400000;
+  return new Date(t).toISOString().slice(0,10);
+}
+/* 结算天数：到期归档就停在到期日，提前停用就按「买到停用」那几天算 */
+function itemSettleDays(it){
+  const end = it.retired || todayStr();
+  const used = Math.max(1, daysBetween(it.buyDate, end));
+  return Math.min(Math.max(1, it.lifeDays), used);
+}
+/* 结算日均：分子（价格 + 额外花销）/ 实际用了几天 */
+function itemSettledCost(it){ return (it.price + itemExtras(it)) / itemSettleDays(it); }
+/* 归档日期：过期很久才点归档就记到期那天，没到期就是今天 */
+function itemRetireDate(it){
+  const end=itemEndDate(it), t=todayStr();
+  return (end && end<t) ? end : t;
+}
+function itemArchReason(it){
+  const end = it.retired || itemEndDate(it);
+  const p = String(end).split('-');
+  const day = p.length>2 ? (Number(p[1])+'月'+Number(p[2])+'日') : '';
+  return (day?day+' 到期':'已归档') + ' · 用了 ' + itemSettleDays(it) + ' 天';
+}
 
 /* ---- 模块1：物品日均成本 ---- */
 function renderItemsView(){
   const el = $('#wealth-items');
-  const items = [...state.wealth.items].sort((a,b)=>itemDailyCost(b)-itemDailyCost(a));
-  let html = '';
-  if(!items.length){
-    html += `<div class="card empty">${ic('box',28)}<b>还没有录入物品</b><span class="sub">录入价格与预期寿命<br>看看每件东西每天“吃掉”多少钱</span><div class="empty-act"><button class="btn btn-primary" onclick="openItemModal()">录入物品</button></div></div>`;
-  }else{
-    html += `<div class="stack">` + items.map(it=>{
-      const rem = itemRemainDays(it);
-      return `<div class="card clickable" onclick="openItemDetail('${it.id}')">
+  const all = [...state.wealth.items];
+  const items = all.filter(it=>!itemArchived(it)).sort((a,b)=>itemDailyCost(b)-itemDailyCost(a));
+  const arch = all.filter(itemArchived).sort((a,b)=>itemSettledCost(b)-itemSettledCost(a));
+  const cardOf = (it, dim)=>{
+    const dc = dim ? itemSettledCost(it) : itemDailyCost(it);
+    return `<div class="card clickable" onclick="openItemDetail('${it.id}')"${dim?' style="opacity:.72"':''}>
         <div class="row">
           <span class="icon-box">${ic(it.icon,20)}</span>
           <div class="grow">
             <b>${esc(it.name)}</b>
-            <div class="sub money" style="margin-top:3px">日均成本：<b style="color:var(--accent);font-size:var(--fs-15)">${money(itemDailyCost(it))}</b> /天</div>
-            <div class="sub">剩余寿命：<span style="color:${rem>0?'var(--green)':'var(--red)'}">${rem>0?rem+' 天':'已到期'}</span></div>
+            <div class="sub money" style="margin-top:3px">${dim?'结算日均':'日均成本'}：<b style="color:var(--accent);font-size:var(--fs-15)">${money(dc)}</b> /天</div>
+            <div class="sub">${dim ? itemArchReason(it) : '剩余寿命：<span style="color:'+(itemRemainDays(it)>0?'var(--green)':'var(--red)')+'">'+(itemRemainDays(it)>0?itemRemainDays(it)+' 天':'已到期')+'</span>'}</div>
           </div>
         </div></div>`;
-    }).join('') + `</div>
-    <div class="card" style="margin-top:2px"><div class="sub">全部物品合计日均成本：
+  };
+  let html = '';
+  if(!all.length){
+    html += `<div class="card empty">${ic('box',28)}<b>还没有录入物品</b><span class="sub">录入价格与预期寿命<br>看看每件东西每天“吃掉”多少钱</span><div class="empty-act"><button class="btn btn-primary" onclick="openItemModal()">录入物品</button></div></div>`;
+    el.innerHTML = html; return;
+  }
+  if(items.length){
+    html += `<div class="stack">` + items.map(it=>cardOf(it,false)).join('') + `</div>
+    <div class="card" style="margin-top:2px"><div class="sub">在用物品合计日均成本：
       <b class="money" style="color:var(--accent);font-size:var(--fs-15)">${money(items.reduce((a,i)=>a+itemDailyCost(i),0))}</b> /天 ·
       每月约 <b class="money">${money(Math.round(items.reduce((a,i)=>a+itemDailyCost(i),0)*30))}</b></div></div>`;
+  }else{
+    html += `<div class="card empty">${ic('box',28)}<b>在用物品都归档了</b><span class="sub">归档区里可以点进去看详情<br>延长寿命后会回到这里</span><div class="empty-act"><button class="btn btn-primary" onclick="openItemModal()">录入物品</button></div></div>`;
+  }
+  if(arch.length){
+    html += `<details class="card item-arch" style="margin-top:10px">
+      <summary><span class="grow">归档 <b>${arch.length}</b> 件</span>
+        <span class="sub" style="font-size:var(--fs-11)">到期 / 停用</span></summary>
+      <div class="stack" style="margin-top:10px">` + arch.map(it=>cardOf(it,true)).join('') + `</div>
+    </details>`;
   }
   el.innerHTML = html;
 }
@@ -4884,10 +4960,18 @@ function openItemDetail(id){
   const exYears=Object.keys(exByYear).sort();
   openModal(`
     <h2 style="display:flex;align-items:center;gap:8px">${ic(it.icon,18)} ${esc(it.name)}</h2>
-    <div class="sub money" style="margin-bottom:6px">购买价 ${money(it.price)} · 额外花销 ${money(itemExtras(it))} · 预期寿命 ${it.lifeDays} 天 · 理论日均 ${money(itemDailyCost(it))} · 剩余 ${itemRemainDays(it)} 天</div>
-    <div class="row" style="gap:8px;margin-bottom:10px">
+    <div class="sub money" style="margin-bottom:6px">购买价 ${money(it.price)} · 额外花销 ${money(itemExtras(it))} · ${
+      itemArchived(it)
+        ? '已用 '+itemSettleDays(it)+' 天 · 结算日均 '+money(itemSettledCost(it))
+        : '预期寿命 '+it.lifeDays+' 天 · 理论日均 '+money(itemDailyCost(it))+' · 剩余 '+itemRemainDays(it)+' 天'}</div>
+    <div class="row" style="gap:8px;margin-bottom:8px">
       <button class="btn btn-sm btn-ghost" style="flex:1" onclick="openLifeExtendModal('${id}')">+ 延长寿命</button>
     </div>
+    ${it.retired
+      ? `<button class="btn btn-sm btn-ghost" style="width:100%;margin-bottom:10px" onclick="unretireItem('${id}')">取消归档 · 回到在用</button>`
+      : (itemRemainDays(it)>0
+        ? `<button class="btn btn-sm btn-ghost" style="width:100%;margin-bottom:10px;color:var(--sub)" onclick="retireItem('${id}')">寿命到期 · 归档</button>`
+        : `<div class="sub" style="margin:0 0 10px;font-size:var(--fs-11);text-align:center">寿命已走完，已归入「归档」；延长寿命会回到在用列表</div>`)}
     <div class="card">
       <h3>${ic('wallet',15)} 额外花销</h3>
       ${extras.length ? `
@@ -5024,8 +5108,31 @@ function saveLifeExtend(id){
   const it = state.wealth.items.find(i=>i.id===id);
   if(!it){ toast('物品未找到'); return; }
   it.lifeDays = Math.max(1, it.lifeDays + add);
+  if(it.retired) it.retired='';   /* 延过寿命就回到在用列表 */
   save(); closeModal(); openItemDetail(id);
   toast('已延长 '+add+' 天，日均成本已重算');
+}
+/* ---- 物品归档：到了寿命就收进归档区，不再计入在用合计 ---- */
+function retireItem(id){
+  const it = state.wealth.items.find(i=>i.id===id);
+  if(!it) return;
+  uiAsk({
+    title:'标记「'+it.name+'」寿命到期？',
+    desc:'它会移到成本页的「归档」里，不再计入在用物品的日均合计。寿命与日均成本按到期日结算，之后不再变化。以后想用回来，点「取消归档」或延长寿命即可。',
+    ok:'到期归档', cancel:'再想想', danger:true,
+    onOk:function(){
+      it.retired = itemRetireDate(it);
+      save(); closeModal(); renderItemsView();
+      toast('已归档 · 按 '+itemSettleDays(it)+' 天结算');
+    }
+  });
+}
+function unretireItem(id){
+  const it = state.wealth.items.find(i=>i.id===id);
+  if(!it) return;
+  it.retired = '';
+  save(); closeModal(); renderItemsView();
+  toast('已回到在用');
 }
 
 /* ---- 模块2：现金流追踪 ---- */
@@ -5490,7 +5597,8 @@ function cashYears(){
   state.wealth.incomes.forEach(i=>{ if(i.date) set.add(i.date.slice(0,4)); });
   state.wealth.expenses.forEach(e=>{ if(e.date) set.add(e.date.slice(0,4)); });
   (state.wealth.fixed||[]).forEach(f=>set.add(String((f.startDate||todayStr()).slice(0,4))));
-  return [...set].sort().reverse();
+  /* 未来年份没有可统计的月份，不给它按钮 */
+  return [...set].filter(y=>Number(y)<=n.getFullYear()).sort().reverse();
 }
 function openCashAnnual(y){
   const years = cashYears();
@@ -5503,8 +5611,10 @@ function openCashAnnual(y){
   catList().forEach(n=>{ if(!(n in catY)) catY[n]=0; });
   for(let m=1;m<=12;m++){
     const key = ymKey(year,m);
-    const active = monthCounts(key);
-    const payM = active ? payFor(key) : null;
+    /* 还没到的月份直接跳过：未来月份只有固定开销、没有工资，会把结余算成负数，
+       而且它们本来也还没发生，不该进年度汇总。往年 12 个月都是 active。 */
+    if(!monthCounts(key)) continue;
+    const payM = payFor(key);
     const wageM = payM ? payM.income : 0;
     const inM = wageM + state.wealth.incomes.filter(i=>monthKey(i.date)===key).reduce((a,i)=>a+num(i.amount),0);
     /* 与月度视图同口径：剔除「不计入」，固定开销按周期到期 + 是否已核销计入 */
@@ -5572,7 +5682,7 @@ function openCashAnnual(y){
       <div class="row sub" style="flex-wrap:wrap;gap:6px">
         ${labels.map((l,i)=>`<span style="min-width:52px">${l} <b class="money" style="color:${balData[i]>0?'var(--green)':(balData[i]<0?'var(--red)':'var(--sub)')}">${balData[i]>0?'+':''}${Math.round(balData[i])}</b></span>`).join('')}
       </div>
-      ${best?`<div class="sub" style="margin-top:8px">最佳月份 <b style="color:var(--green)">${best.m}月 +${Math.round(best.v)}</b> · 最紧月份 <b style="color:var(--red)">${worst.m}月 ${worst.v>=0?'+':''}${Math.round(worst.v)}</b></div>`:'<div class="sub" style="margin-top:8px">该年度暂无流水记录</div>'}
+      ${best?`<div class="sub" style="margin-top:8px">最佳月份 <b style="color:${best.v>=0?'var(--green)':'var(--red)'}">${best.m}月 ${best.v>=0?'+':''}${Math.round(best.v)}</b> · 最紧月份 <b style="color:var(--red)">${worst.m}月 ${worst.v>=0?'+':''}${Math.round(worst.v)}</b></div>`:'<div class="sub" style="margin-top:8px">该年度暂无流水记录</div>'}
     </div>
     <button class="btn btn-ghost" onclick="closeModal()">关闭</button>`);
   requestAnimationFrame(()=>{
@@ -6110,6 +6220,8 @@ function expYearOf(e){
   if(e && e.createdAt) return Number(String(e.createdAt).slice(0,4));
   return new Date().getFullYear();
 }
+/* 非空 = 正在看某一条的详情。用 var 是为了在 goBack（更早定义）里赋值安全 */
+var expViewId = null;
 /* 年内顺序：已完成的在上（新的在前），有日期的计划次之，纯「想做」垫底 */
 function expRank(e){ return e.status==='done' ? 0 : (e.planAt ? 1 : 2); }
 function expAll(){
@@ -6163,12 +6275,20 @@ function openExpPage(){
   const v=$('#view-exp'); if(!v) return;
   v.classList.remove('hidden');
   showBackBtn();
+  expViewId=null;
   renderExpPage();
   window.scrollTo(0,0);
+  expAutoRestore();
 }
 
 function renderExpPage(){
   const v=$('#view-exp'); if(!v) return;
+  /* 详情态：点开某一条之后，这一栏给的是那次的记录本身，不是时间轴 */
+  if(expViewId){
+    const one=(state.health.exp||[]).find(function(x){ return x.id===expViewId; });
+    if(one){ setFab(null); v.innerHTML=expDetailHTML(one); expHydrate(v); return; }
+    expViewId=null;
+  }
   setFab(function(){ openExpModal(); });
   expGalleryBackfill();
   const list=expAll();
@@ -6194,12 +6314,13 @@ function renderExpPage(){
       + (g.y>nowY?'<em>计划</em>':(g.y===nowY?'<em>今年</em>':'')) + '</div>';
     html += g.items.map(expCardHTML).join('');
   });
-  html += '<div class="sub" style="text-align:center;padding:14px 6px 4px;font-size:var(--fs-11);line-height:1.7">'
+  /* 照片全靠相册文件名自动归位，这一页只留一句说明，不给手动按钮 */
+  html += '<div class="sub" style="text-align:center;padding:16px 6px 4px;font-size:var(--fs-11);line-height:1.7">'
     + '原图不进备份，上传时会另存一份到相册 <b style="white-space:nowrap">图片 › 意</b><br>'
-    + '换手机时相册跟着走，还原数据后点下面找回来</div>'
-    + '<div style="text-align:center;padding:0 6px 6px"><button class="btn btn-ghost" style="font-size:var(--fs-12);padding:8px 16px" onclick="expRestoreFromGallery()">从相册找回照片</button></div>';
+    + '换手机后打开这一页，照片会自己回来</div>';
   v.innerHTML=html;
   expHydrate(v);
+  expFitCover(v);
 }
 
 function expCardHTML(e){
@@ -6212,12 +6333,107 @@ function expCardHTML(e){
   if(e.place) meta.push(esc(e.place));
   if(e.cost>0) meta.push(money(e.cost));
   const ph=(e.photos||[])[0];
-  return '<div class="exp-card '+cls+'" onclick="openExpModal(\''+e.id+'\')">'
-    + '<div class="exp-h"><i class="exp-dot"></i><h4>'+esc(e.title)+'</h4></div>'
-    + (meta.length?'<div class="exp-meta">'+meta.map(function(m){ return '<b>'+m+'</b>'; }).join('')+'</div>':'')
-    + (e.note?'<div class="exp-note">'+esc(e.note)+'</div>':'')
-    + (ph?'<div class="exp-cover"><img '+(e.cover?'src="'+e.cover+'" ':'')+'data-slot="'+ph+'_t" alt="" style="filter:blur(12px);transform:scale(1.08)"></div>':'')
+  return '<div class="exp-card '+cls+'" onclick="openExpDetail(\''+e.id+'\')">'
+    + '<div class="exp-body">'
+    +   '<div class="exp-h"><i class="exp-dot"></i><h4>'+esc(e.title)+'</h4></div>'
+    +   (meta.length?'<div class="exp-meta">'+meta.map(function(m){ return '<b>'+m+'</b>'; }).join('')+'</div>':'')
+    +   (e.note?'<div class="exp-note">'+esc(e.note)+'</div>':'')
+    + '</div>'
+    + (ph?'<div class="exp-cover"><img '+(e.cover?'src="'+e.cover+'" ':'')+'data-slot="'+ph+'_t" alt=""></div>':'')
     + '</div>';
+}
+
+/* 缩略图做成「和左侧文字块一样高」的正方形（宽度=高度），视觉上正好占满卡片右侧整条。
+   图宽变了会挤压文字，文字可能多折一行，所以量两轮收敛；下限 76px 免得只有一行字时太小。 */
+function expFitCover(root){
+  if(!root) return;
+  if(!window.__expFitBound){
+    window.__expFitBound=1;
+    window.addEventListener('resize', function(){
+      if(!expViewId) expFitCover(document.getElementById('view-exp'));
+    });
+  }
+  Array.prototype.forEach.call(root.querySelectorAll('.exp-card'), function(c){
+    const g=c.querySelector('.exp-cover'); if(!g) return;
+    const b=c.querySelector('.exp-body'); if(!b) return;
+    /* 窄屏上文字会被挤到更多行，图跟着变大会反过来压文字，所以给上限：卡片宽的 42% */
+    const cap=Math.round(c.clientWidth*0.42);
+    for(let k=0;k<2;k++){
+      const h=Math.round(b.offsetHeight);
+      if(!h) return;
+      const s=Math.max(76,Math.min(h,cap));
+      g.style.width=s+'px'; g.style.height=s+'px';
+    }
+  });
+}
+
+/* ---- 体验详情：点卡片先看样子，不是先看表单 ---- */
+function openExpDetail(id){
+  if(!id) return;
+  expViewId=id;
+  renderExpPage();
+  window.scrollTo(0,0);
+}
+function closeExpDetail(){
+  expViewId=null;
+  renderExpPage();
+  window.scrollTo(0,0);
+}
+function expDetailHTML(e){
+  const meta=[];
+  if(e.status==='done' && e.doneAt) meta.push(fmtExpDate(e.doneAt));
+  else if(e.planAt) meta.push((e.status==='planned'?'定了 ':'想去 ')+fmtExpDate(e.planAt));
+  if(e.who) meta.push('和 '+esc(e.who));
+  if(e.place) meta.push(esc(e.place));
+  if(e.cost>0) meta.push(money(e.cost));
+
+  const phs=(e.photos||[]).slice();
+  const hero=phs.shift();   /* 第一张当封面，剩下的在正文下面单列排 */
+
+  let html='<div class="expd">';
+  html += '<div class="expd-bar">'
+    + '<button class="expd-edit" onclick="openExpModal(\''+e.id+'\')">编辑</button>'
+    + '</div>';
+  if(hero){
+    html += '<div class="expd-hero"><img '+(e.cover?'src="'+e.cover+'" ':'')
+      + 'data-slot="'+hero+'" alt="" style="filter:blur(14px);transform:scale(1.04)" '
+      + 'onclick="expViewPhoto(\''+hero+'\')"></div>';
+  }
+  html += '<h1 class="expd-title">'+esc(e.title)+'</h1>';
+  if(meta.length) html += '<div class="expd-meta">'+meta.map(function(m){ return '<b>'+m+'</b>'; }).join('<i>·</i>')+'</div>';
+  if(e.note) html += '<div class="expd-note">'+esc(e.note)+'</div>';
+  if(e.status!=='done'){
+    html += '<div class="expd-foot"><button class="btn btn-primary" onclick="expMarkDone(\''+e.id+'\')">标记为完成</button></div>';
+  }
+  if(phs.length){
+    html += '<div class="expd-photos">'+phs.map(function(s){
+      return '<img data-slot="'+s+'" alt="" style="filter:blur(14px);transform:scale(1.03)" '
+        + 'onclick="expViewPhoto(\''+s+'\')">';
+    }).join('')+'</div>';
+  }
+  html += '</div>';
+  return html;
+}
+/* 点图看全屏；原图不在本机（还没从相册找回）就说一句，别弹空画面 */
+function expViewPhoto(slot){
+  ImgStore.peek(slot, function(v){
+    if(!v){ toast('这张图还没回到本机'); return; }
+    const o=document.createElement('div');
+    o.className='expv';
+    o.innerHTML='<img src="'+v+'" alt="">';
+    o.onclick=function(){ o.remove(); };
+    document.body.appendChild(o);
+  });
+}
+function expMarkDone(id){
+  const e=(state.health.exp||[]).find(function(x){ return x.id===id; });
+  if(!e) return;
+  e.status='done';
+  if(!e.doneAt) e.doneAt=todayStr();
+  expPayOnce(e);
+  save();
+  renderExpEntry(); renderExpPage();
+  toast(e.cost>0 ? '兑现了 · 已记一笔支出' : '兑现了');
 }
 
 /* 把 data-slot 上的缩略图异步换进来：先显示 1KB 模糊占位，再换成 400px 缩略图 */
@@ -6225,13 +6441,18 @@ function expHydrate(root){
   if(!root) return;
   Array.prototype.forEach.call(root.querySelectorAll('[data-slot]'), function(el){
     const slot=el.getAttribute('data-slot');
-    ImgStore.peek(slot, function(v){
+    const put=function(v){
       if(!v) return;
       if(el.tagName==='IMG'){
         el.src=v; el.style.filter=''; el.style.transform='';
       } else {
         el.style.backgroundImage="url('"+v+"')";
       }
+    };
+    ImgStore.peek(slot, function(v){
+      if(v){ put(v); return; }
+      /* 缩略图没了但原图还在（比如只从相册找回了一份），别在列表里留一块空白 */
+      if(/_t$/.test(slot)) ImgStore.peek(slot.replace(/_t$/,''), put);
     });
   });
 }
@@ -6436,12 +6657,14 @@ function expAddPhotos(files){
       ed.photos.push(slot);
       if(!ed.cover) ed.cover=expBlurOf(img);
       /* 顺手往系统相册写一份（Pictures/意/，文件名就是槽位名）。
-         换机时相册一定会被带走，回来点「从相册找回」按名字就能原样归位。
-         相册那份用 JPEG，不依赖 WebP 支持；写失败也不影响本地照常使用。 */
+         换机时相册一定会被带走，回来按名字自动归位。
+         相册那份用 JPEG，不依赖 WebP 支持；写失败也不影响本地照常使用。
+         写完就记账，backfill 不会再把同一张重写一遍（以前就是这里重了，害你相册多一份）。 */
       try{
         const nat=window.RewardNative;
         if(nat && typeof nat.saveExpPhoto==='function'){
           nat.saveExpPhoto(slot, cv.toDataURL('image/jpeg', 0.82));
+          galMark(slot);
         }
       }catch(e){}
       next();
@@ -6457,56 +6680,140 @@ function expDelPhoto(slot){
   const box=$('#expImgs'); if(box) box.innerHTML=expImgsHTML(ed);
 }
 
+/* 哪些槽位的图已经写进相册了。存本机（localStorage），不进备份 ——
+   换机后新手机的「已写过」记录本来就该是空的，靠相册里的文件说话。
+   以前用 expGalSig 拼整批签名去重，结果每加一张新照片签名就变，整批重写一次，
+   同一张图会留下 .jpg + .webp 两份。改成逐槽位记账，一辈子只写一次。 */
+var _galWritten=null;
+function galWritten(){
+  if(_galWritten) return _galWritten;
+  try{ _galWritten=JSON.parse(localStorage.getItem('expGalWritten')||'[]'); }catch(e){ _galWritten=[]; }
+  if(!Array.isArray(_galWritten)) _galWritten=[];
+  return _galWritten;
+}
+function galMark(slot){
+  if(!slot) return;
+  const a=galWritten();
+  if(a.indexOf(slot)>=0) return;
+  a.push(slot);
+  try{ localStorage.setItem('expGalWritten', JSON.stringify(a)); }catch(e){}
+}
+
 /* 存量照片补存相册：这版之前上传的图只在本机 ImgStore 里，相册里没有副本。
-   打开体验页时静默补一次（用签名去重，同一批只补一次）。新上传的图在添加时就已写入，不会重复。 */
+   打开体验页时静默补一次，只补没记过账的；已经是 JPEG 的原样传，WebP 的转一次再传
+   —— 相册里只留一种格式，别再制造第二份。 */
 function expGalleryBackfill(){
   const nat=window.RewardNative;
   if(!nat || typeof nat.saveExpPhoto!=='function') return;
   const all=[];
   (state.health.exp||[]).forEach(function(e){ (e.photos||[]).forEach(function(s){ if(s) all.push(s); }); });
   if(!all.length) return;
-  const sig=all.join(',');
-  try{ if(localStorage.getItem('expGalSig')===sig) return; }catch(e){ return; }
-  try{ localStorage.setItem('expGalSig', sig); }catch(e){}
   let i=0;
   const step=function(){
     if(i>=all.length) return;
     const slot=all[i++];
-    const url=ImgStore.get(slot);
-    if(url){ try{ nat.saveExpPhoto(slot, url); }catch(e){} }
-    setTimeout(step, 150);   /* 一张一张来，别一口气压十几张大图 */
+    if(galWritten().indexOf(slot)>=0){ setTimeout(step,0); return; }
+    ImgStore.peek(slot, function(url){
+      if(!url){ setTimeout(step,10); return; }
+      const done=function(){ galMark(slot); setTimeout(step,150); };
+      try{
+        if(url.indexOf('data:image/webp')!==0){
+          nat.saveExpPhoto(slot, url);   /* jpeg / png 原样写，零重编码 */
+          done();
+          return;
+        }
+        const img=new Image();
+        img.onload=function(){
+          try{
+            const cv=document.createElement('canvas');
+            cv.width=img.width; cv.height=img.height;
+            cv.getContext('2d').drawImage(img,0,0);
+            nat.saveExpPhoto(slot, cv.toDataURL('image/jpeg',0.82));
+          }catch(e){}
+          done();
+        };
+        img.onerror=done;
+        img.src=url;
+      }catch(e){ setTimeout(step,150); }
+    });
   };
   step();
 }
 
-/* ---- 从相册找回照片 ---- */
-/* 换机后 IndexedDB 是空的，但相册里那份还在（文件名就是槽位名）。
-   这里把选中的照片按名字放回 ImgStore，photos 数组里的槽位名本来就在备份里，
-   所以放回去就自动归位，不需要重新编辑任何一条体验。 */
-function expRestoreFromGallery(){
+/* 换机后自动找回：备份里有槽位名、本机图片库是空的 → 自己扫相册捡回来，一张都不用点。
+   权限没给过就顺势问一次；用户拒了也不打扰，底部的手动按钮还在。 */
+var _expAutoBusy=false;
+function expAutoRestore(){
   const nat=window.RewardNative;
-  if(!nat || typeof nat.pickExpPhotos!=='function'){ toast('这个功能要在 App 里用'); return; }
+  if(!nat || typeof nat.autoRestorePhotos!=='function') return;
+  if(_expAutoBusy) return;
   const need={};
-  (state.health.exp||[]).forEach(function(e){ (e.photos||[]).forEach(function(s){ need[s]=1; }); });
-  if(!Object.keys(need).length){ toast('还没有需要找回的照片'); return; }
-  window.__expGalBuf=[];
-  window.__expGalNeed=need;
-  toast('在「图片 › 意」里全选，一次最多 12 张');
-  nat.pickExpPhotos();
+  (state.health.exp||[]).forEach(function(e){
+    (e.photos||[]).forEach(function(s){ if(s) need[s]=1; });
+  });
+  const slots=Object.keys(need);
+  if(!slots.length) return;
+
+  /* ImgStore.get 只看内存，重启后体验图不在里面，必须用 peek 才问得准 */
+  const pending=[];
+  let i=0;
+  const fire=function(){
+    if(!pending.length) return;          /* 图都在本机，别去打扰相册 */
+    _expAutoBusy=true;
+    window.__expGalAuto=true;
+    window.__expGalBuf=[];
+    window.__expGalNeed=need;
+    const run=function(){
+      try{ nat.autoRestorePhotos(JSON.stringify(pending)); }
+      catch(e){ _expAutoBusy=false; window.__expGalAuto=false; }
+    };
+    if(typeof nat.hasGalleryPerm==='function' && nat.hasGalleryPerm()){ run(); return; }
+    window.__expPermAfter=run;
+    try{ nat.requestGalleryPerm(); }
+    catch(e){ _expAutoBusy=false; window.__expGalAuto=false; }
+  };
+  const scan=function(){
+    if(i>=slots.length){ fire(); return; }
+    const s=slots[i++];
+    ImgStore.peek(s, function(v){ if(!v) pending.push(s); scan(); });
+  };
+  scan();
 }
+
+window.__onGalleryPerm=function(ok){
+  const after=window.__expPermAfter; window.__expPermAfter=null;
+  if(ok && after){ after(); return; }
+  _expAutoBusy=false;
+  window.__expGalAuto=false;
+};
+
+/* ---- 相册找回：换机后全自动，页面上没有手动入口 ---- */
+/* 换机后 IndexedDB 是空的，但相册里那份还在（文件名就是槽位名）。
+   expAutoRestore() 打开体验页时自己扫一遍，按名字放回 ImgStore；
+   photos 数组里的槽位名本来就在备份里，放回去就自动归位。 */
 window.__onGalleryItem=function(name, url){
   if(!window.__expGalBuf) window.__expGalBuf=[];
   window.__expGalBuf.push({name:String(name||''), url:String(url||'')});
+  /* 逐张回传，大图要在原生解码/缩放，几十秒都可能，隔几张报一次进度免得以为卡死 */
+  const n=window.__expGalBuf.length;
+  if(n % 8 === 0) toast('已读 '+n+' 张…');
 };
 window.__onGalleryDone=function(count, err){
+  const auto=!!window.__expGalAuto;
+  window.__expGalAuto=false;
+  _expAutoBusy=false;
   const buf=window.__expGalBuf||[]; window.__expGalBuf=[];
   const need=window.__expGalNeed||{};
-  if(!buf.length){ toast(err||'没选到照片'); return; }
+  /* 自动模式下「相册里没有」是常态（图本来就在本机），别拿它弹提示 */
+  if(!buf.length){
+    if(!auto) toast(err||'没选到照片');
+    return;
+  }
   let k=0, hit=0, miss=0;
   const step=function(){
     if(k>=buf.length){
-      if(hit){ renderExpEntry(); renderExpPage(); }
-      toast(hit ? ('找回 '+hit+' 张'+(miss?('，'+miss+' 张对不上号'):'')) : '这些照片对不上号');
+      if(hit){ renderExpEntry(); renderExpPage(); toast((auto?'已自动找回 ':'找回 ')+hit+' 张'+(miss?('，'+miss+' 张对不上号'):'')); }
+      else if(!auto) toast('这些照片对不上号');
       return;
     }
     const it=buf[k++];
@@ -6518,6 +6825,7 @@ window.__onGalleryDone=function(count, err){
       try{
         ImgStore.set(slot, it.url);
         ImgStore.set(slot+'_t', expEncode(expScale(img,420), 0.66));
+        galMark(slot);      /* 相册里本来就有这份，别再回填一遍 */
         hit++;
       }catch(e){ miss++; }
       step();
@@ -7160,22 +7468,22 @@ function openDataModal(){
   openModal(`
     <h2>数据管理</h2>
     <p class="sub" style="margin:4px 0 12px">数据默认只存在本机；导出 / R2 / 坚果云三条路都是把<b>同一份完整备份</b>（含短信自动记的每一笔账）搬出去。建议定期备份，换设备时用导入还原。</p>
-    <div class="card" style="margin-bottom:10px">
-      <h3 style="margin-bottom:6px">${ic('download',15)} 导出全部数据</h3>
-      <div class="sub" style="margin-bottom:10px">导出包含技能、财富、健康、职业与日记的完整 JSON。电脑浏览器可直接下载 .json 文件；打包 App 内会自动回退为复制文本。</div>
-      <button class="btn btn-primary" onclick="exportAll()">导出全部数据</button>
-    </div>
+    <div id="jgyCardBox">${Yi.jgyCardHTML()}</div>
     <div class="card" style="margin-bottom:10px">
       <h3 style="margin-bottom:6px">☁ 云同步 · Cloudflare R2</h3>
       <div class="sub" style="margin-bottom:6px">备份存进你自己的 R2 桶，换设备点「下载」即还原</div>
       <div class="sub" id="r2Status" style="margin-bottom:10px"></div>
       <div style="display:flex;gap:8px">
-        <button class="btn btn-primary" style="flex:1" onclick="cloudUpload()">上传</button>
-        <button class="btn btn-ghost" style="flex:1" onclick="cloudDownload()">下载</button>
-        <button class="btn btn-ghost" onclick="openR2Settings()">设置</button>
+        <button class="btn btn-primary" style="flex:1;white-space:nowrap" onclick="cloudUpload()">上传</button>
+        <button class="btn btn-ghost" style="flex:1;white-space:nowrap" onclick="cloudDownload()">下载</button>
+        <button class="btn btn-ghost" style="white-space:nowrap" onclick="openR2Settings()">设置</button>
       </div>
     </div>
-    <div id="jgyCardBox">${Yi.jgyCardHTML()}</div>
+    <div class="card" style="margin-bottom:10px">
+      <h3 style="margin-bottom:6px">${ic('download',15)} 导出全部数据</h3>
+      <div class="sub" style="margin-bottom:10px">导出包含技能、财富、健康、职业与日记的完整 JSON。电脑浏览器可直接下载 .json 文件；打包 App 内会自动回退为复制文本。</div>
+      <button class="btn btn-primary" onclick="exportAll()">导出全部数据</button>
+    </div>
     <div class="card" style="margin-bottom:10px">
       <h3 style="margin-bottom:6px">${ic('upload',15)} 导入数据</h3>
       <div class="sub" style="margin-bottom:10px">用之前导出的 JSON：生活数据将被覆盖，日记按较新版本合并</div>
@@ -8167,6 +8475,36 @@ if(location.search.indexOf('selftest')>=0){
       ok('追加后日均成本下降', itemDailyCost(it) < dc);
       closeModal();
     })();
+    // -- 归档：寿命走完自动进归档，手动「寿命到期」也能归档 --
+    (function(){
+      const old = {id:'it_arch_a',name:'旧手机',price:3000,lifeDays:10,buyDate:'2020-01-01',icon:'box'};
+      const now = {id:'it_arch_b',name:'新手机',price:3000,lifeDays:3650,buyDate:todayStr(),icon:'box'};
+      ok('寿命走完的物品自动归档', itemArchived(old)===true);
+      ok('在用物品不在归档里', itemArchived(now)===false);
+      ok('手动标记 retired 也归档', itemArchived(Object.assign({},now,{retired:'2026-01-01'}))===true);
+      ok('到期日 = 购买日 + 预期寿命', daysBetween(old.buyDate, itemEndDate(old))===old.lifeDays);
+      ok('自然到期按寿命结算，日均不变', itemSettleDays(old)===old.lifeDays && Math.abs(itemSettledCost(old)-300)<0.001);
+      ok('提前归档按实际用到的天数结算（日均变高）', (function(){
+        const p=todayStr().split('-');
+        const back=new Date(Date.UTC(Number(p[0]),Number(p[1])-1,Number(p[2]))-100*86400000).toISOString().slice(0,10);
+        const it={id:'it_arch_c',name:'早退',price:3000,lifeDays:1000,buyDate:back,retired:todayStr()};
+        return itemSettleDays(it)===100 && itemSettledCost(it)>itemDailyCost(it);
+      })());
+      ok('过期很久才归档，日期停在到期日不是今天', itemRetireDate(old)===itemEndDate(old) && itemRetireDate(now)===todayStr());
+      state.wealth.items.push(old, now);
+      renderItemsView();
+      const box=$('#wealth-items');
+      ok('归档区只收归档物品', !!box.querySelector('.item-arch')
+        && box.querySelector('.item-arch').textContent.indexOf('旧手机')>=0
+        && box.querySelector('.stack').textContent.indexOf('旧手机')<0);
+      ok('归档后延长寿命会自动回到在用', (function(){
+        now.retired='2026-01-01';
+        now.lifeDays=3650+30; now.retired='';
+        return itemArchived(now)===false;
+      })());
+      state.wealth.items = state.wealth.items.filter(i=>i.id!=='it_arch_a' && i.id!=='it_arch_b');
+      renderItemsView();
+    })();
     switchWealthTab('cash');
     ok('现金流渲染(含图表)', $('#wealth-cash').innerHTML.indexOf('结余')>=0 && !!$('#cashDonut') && !!$('#cashLine'));
     ok('结余可撑天数提示', $('#wealth-cash').innerHTML.indexOf('可撑')>=0);
@@ -8400,14 +8738,19 @@ if(location.search.indexOf('selftest')>=0){
       ok('体验年份按完成日期归属', expYearOf(e2)===y && expYearOf(state.health.exp.find(x=>x.id==='e3'))===y-1);
       ok('体验排序：同年新的在前、往年垫底', expAll()[0].id==='e2' && expAll()[2].id==='e3');
       ok('相册找回的两个回调挂在 window 上', typeof window.__onGalleryItem==='function' && typeof window.__onGalleryDone==='function');
-      ok('相册找回入口存在且无原生桥时不报错', (function(){
-        try{
-          const bak = window.RewardNative;
-          window.RewardNative = null;
-          expRestoreFromGallery();
-          window.RewardNative = bak;
-          return typeof expRestoreFromGallery==='function';
-        }catch(err){ return false; }
+      ok('体验页没有手动找回/清理按钮，换机全靠自动', (function(){
+        const txt = $('#view-exp').textContent || '';
+        return txt.indexOf('从相册找回')<0 && txt.indexOf('清理')<0
+            && typeof expRestoreFromGallery==='undefined'
+            && typeof expCleanDupes==='undefined';
+      })());
+      ok('列表缩略图占满卡片右侧整条高度（正方形，尺寸跟文字块量出来）', (function(){
+        const css=[].map.call(document.querySelectorAll('style'), function(s){ return s.textContent; }).join('');
+        return /\.exp-card\{[^}]*display:flex/.test(css)
+            && /\.exp-cover\{[^}]*width:104px/.test(css)
+            && typeof expFitCover==='function'
+            && String(expFitCover).indexOf('clientWidth*0.42')>=0
+            && css.indexOf('aspect-ratio:2/1')<0;
       })());
       ok('相册照片按槽位名归位、对不上的跳过', (function(){
         const bak = window.__expGalNeed;
@@ -8420,6 +8763,60 @@ if(location.search.indexOf('selftest')>=0){
         try{ window.__onGalleryDone(2,''); done = true; }catch(err){ done = false; }
         window.__expGalNeed = bak;
         return done;   /* 不该抛错；两类文件名分别走「归位」和「跳过」 */
+      })());
+      /* 详情页：点开先看那次的记录，不是先看表单 */
+      ok('点体验卡片进详情页而不是编辑弹层', (function(){
+        const c = $('#view-exp').querySelector('.exp-card');
+        return !!c && String(c.getAttribute('onclick')||'').indexOf('openExpDetail')>=0;
+      })());
+      ok('详情页：封面 + 标题 + 正文 + 其余图单列', (function(){
+        const e1 = state.health.exp.find(x=>x.id==='e1');
+        e1.photos=['exp_t1','exp_t2'];
+        openExpDetail('e1');
+        const box=$('#view-exp');
+        const hero=box.querySelector('.expd-hero img');
+        const title=box.querySelector('.expd-title');
+        const note=box.querySelector('.expd-note');
+        const rest=box.querySelectorAll('.expd-photos img');
+        return !!hero && hero.getAttribute('data-slot')==='exp_t1'
+            && !!title && title.textContent.indexOf('黄果树')>=0
+            && !!note && note.textContent.indexOf('砸下来')>=0
+            && rest.length===1 && rest[0].getAttribute('data-slot')==='exp_t2';
+      })());
+      ok('详情页图片是单列往下排', (function(){
+        const css=[].map.call(document.querySelectorAll('style'), function(s){ return s.textContent; }).join('');
+        return css.indexOf('.expd-photos{display:flex;flex-direction:column')>=0;
+      })());
+      ok('详情页返回先回时间轴、不是跳回健康主页', (function(){
+        goBack();
+        const box=$('#view-exp');
+        return expViewId===null && !box.classList.contains('hidden') && box.innerHTML.indexOf('exp-year')>=0;
+      })());
+      ok('未完成体验可一键标记为完成', (function(){
+        const e4={id:'e4',title:'看电影',status:'planned',planAt:'',doneAt:'',who:'',place:'',cost:0,note:'',photos:[],cover:'',createdAt:y+'-01-01',paid:false};
+        state.health.exp.push(e4);
+        expMarkDone('e4');
+        const done = e4.status==='done' && /^\d{4}-\d{2}-\d{2}$/.test(e4.doneAt);
+        state.health.exp = state.health.exp.filter(x=>x.id!=='e4');
+        return done;
+      })());
+      ok('自动找回：没原生桥也不炸，权限回调挂在 window 上', (function(){
+        try{
+          const bak=window.RewardNative;
+          window.RewardNative=null;
+          expAutoRestore();
+          window.RewardNative=bak;
+          return typeof expAutoRestore==='function' && typeof window.__onGalleryPerm==='function';
+        }catch(err){ return false; }
+      })());
+      ok('相册写入逐槽位记账，同一张不会重写', (function(){
+        let before=[];
+        try{ before=JSON.parse(localStorage.getItem('expGalWritten')||'[]'); }catch(e){}
+        galMark('exp_dedup_x'); galMark('exp_dedup_x'); galMark('exp_dedup_x');
+        const n=galWritten().filter(function(s){ return s==='exp_dedup_x'; }).length;
+        try{ localStorage.setItem('expGalWritten', JSON.stringify(before)); }catch(e){}
+        _galWritten=null;
+        return n===1;
       })());
       ok('封面预览用 96px 而不是 16px', expBlurOf.toString().indexOf('96')>=0);
       ok('体验随备份往返、且不夹带原图', (function(){
@@ -8793,10 +9190,13 @@ if(location.search.indexOf('selftest')>=0){
       Yi.setRewardMode('fixed'); Yi.setRatio(10); Yi.setDuration(15);
       return back;
     })());
-    ok('坚果云改成单文件真备份（不再假上传）', (function(){ const h=Yi.jgyCardHTML();
-      return h.indexOf('lifegame-backup.json')>=0 && h.indexOf('wallet.json')<0 && h.indexOf('覆盖前备份')<0; })());
-    ok('坚果云落点是子文件夹（根目录 404 的坑）', (function(){ const h=Yi.jgyCardHTML();
-      return h.indexOf('lifeRPG / lifegame-backup.json')>=0 && h.indexOf('根目录不能直接放文件')>=0; })());
+    ok('坚果云卡片只留账号与时间，不再罗列路径/历史版本说明', (function(){ const h=Yi.jgyCardHTML();
+      return h.indexOf('云端一个文件')<0 && h.indexOf('历史版本')<0 && h.indexOf('根目录不能直接放文件')<0
+          && h.indexOf('上次上传')>=0 && h.indexOf('wallet.json')<0; })());
+    ok('文案删了但落点还在 lifeRPG 子文件夹（路径没被带走）', (function(){
+      const src=String(Yi.syncUp)+String(Yi.syncDown);
+      return src.indexOf('jgyEnsureDir')>=0 && src.indexOf('JGY_LEGACY')>=0;
+    })());
     switchPage('yi');
     ok('「意」页删掉入口与冗余说明', (function(){ const h=$('#yiPage').innerHTML;
       return h.indexOf('进入「意」')<0 && h.indexOf('这个模式的意思')<0 && h.indexOf('云同步')<0
@@ -8938,6 +9338,27 @@ if(location.search.indexOf('selftest')>=0){
       } finally {
         state = _state; window.confirm=_confirm; window.save=_save; window.renderCurrentPage=_render;
       }
+    })());
+
+    // -- 顶栏：主题 + 快速同步，数据管理卡片顺序 --
+    ok('主题切换在全局顶栏，不在日记页里', (function(){
+      const b=$('#dyBtnTheme');
+      return !!b && !!b.closest('.topbar') && $$('#page-diary #dyBtnTheme').length===0;
+    })());
+    ok('顶栏「快速同步」能直接打开数据管理', (function(){
+      const b=$('#topSyncBtn');
+      if(!b) return false;
+      openDataModal();
+      const h=$('#modalSheet').innerHTML;
+      /* 坚果云卡的说明里也提到「导出全部数据」，所以按卡片 id / 唯一标题卡位判断 */
+      const iJ=h.indexOf('id="jgyCardBox"'), iR=h.indexOf('云同步 · Cloudflare R2'), iI=h.indexOf('importFile');
+      closeModal();
+      return iJ>=0 && iR>iJ && iI>iR;
+    })());
+    ok('年度总结跳过还没到的月份', String(openCashAnnual).indexOf('if(!monthCounts(key)) continue;')>=0);
+    ok('年度总结不列未来年份', (function(){
+      const ys = cashYears();
+      return ys.every(y=>Number(y)<=new Date().getFullYear());
     })());
 
     const failed = results.filter(r=>r.indexOf('FAIL')===0);
