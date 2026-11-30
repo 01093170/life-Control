@@ -33,6 +33,14 @@ public class ShadeNotify {
 
     /** 通知栏里那条：剩 42 分钟 / 剩 1 小时 5 分 / 时间到。 */
     public static void sync(Context ctx, Wallet w) {
+        sync(ctx, w, w == null ? 0L : w.balance());
+    }
+
+    /**
+     * 同上，但余额由调用方给。守护服务用「有效余额」（扣掉还没落盘的那几秒），
+     * 否则慢档位下这条通知会比实际多用 20 秒，看着总像还有时间。
+     */
+    public static void sync(Context ctx, Wallet w, long balanceMs) {
         if (ctx == null || w == null || !w.notifyShade()) {
             cancel(ctx);
             return;
@@ -42,7 +50,7 @@ public class ShadeNotify {
             sShown = "";
             return;
         }
-        final long bal = w.balance();
+        final long bal = balanceMs;
         final String txt = label(bal);
         if (sPosted && txt.equals(sShown)) return;
 

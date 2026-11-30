@@ -1,6 +1,7 @@
 package com.liferpg.control;
 
 import android.content.ComponentName;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -13,12 +14,15 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.provider.MediaStore;
 import android.provider.Settings;
+import android.util.Base64;
 import android.webkit.JavascriptInterface;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -363,6 +367,83 @@ public class NativeBridge {
         } catch (Exception ignored) {
         }
         return getState();
+    }
+
+    /* ---------------- 体验照片：存进相册 / 从相册找回 ---------------- */
+    /* 原图不进备份（免费额度扛不住每半小时全量上传），换机必然丢。
+       所以上传时顺手往系统相册写一份 —— 相册是换机时一定会被带走的东西
+       （手机克隆 / 云相册 / 发给自己都行）。文件名直接用 IndexedDB 的槽位名，
+       换机后按名字放回去就能原样归位，不需要任何额外的对应表。 */
+
+    /** 把一张图写进相册 Pictures/意/，文件名 = 槽位名。后台线程，失败不影响主流程。 */
+    @JavascriptInterface
+    public void saveExpPhoto(String slot, String dataUrl) {
+        try {
+            if (slot == null || dataUrl == null || dataUrl.length() < 32) return;
+            final String name = slot.replaceAll("[^A-Za-z0-9._-]", "_");
+            final Context app = act.getApplicationContext();
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    writeGallery(app, name, dataUrl);
+                }
+            }).start();
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** API 29+ 才写：更低的版本要 WRITE_EXTERNAL_STORAGE，为一张照片要权限不值当。 */
+    private static void writeGallery(Context ctx, String name, String dataUrl) {
+        if (Build.VERSION.SDK_INT < 29) return;
+        OutputStream os = null;
+        try {
+            int comma = dataUrl.indexOf(',');
+            String body = comma >= 0 ? dataUrl.substring(comma + 1) : dataUrl;
+            byte[] bytes = Base64.decode(body, Base64.DEFAULT);
+            if (bytes == null || bytes.length == 0) return;
+            /* 新增时是 JPEG，回填存量时是 ImgStore 里的 WebP，按前缀认，别写错扩展名 */
+            String mime = "image/jpeg";
+            String ext = ".jpg";
+            if (dataUrl.startsWith("data:image/webp")) {
+                mime = "image/webp";
+                ext = ".webp";
+            } else if (dataUrl.startsWith("data:image/png")) {
+                mime = "image/png";
+                ext = ".png";
+            }
+            ContentValues v = new ContentValues();
+            v.put(MediaStore.Images.Media.DISPLAY_NAME, name + ext);
+            v.put(MediaStore.Images.Media.MIME_TYPE, mime);
+            v.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/意");
+            v.put(MediaStore.Images.Media.IS_PENDING, 1);
+            Uri uri = ctx.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+            if (uri == null) return;
+            os = ctx.getContentResolver().openOutputStream(uri);
+            if (os == null) return;
+            os.write(bytes);
+            os.flush();
+            os.close();
+            os = null;
+            ContentValues done = new ContentValues();
+            done.put(MediaStore.Images.Media.IS_PENDING, 0);
+            ctx.getContentResolver().update(uri, done, null, null);
+        } catch (Exception ignored) {
+        } finally {
+            try {
+                if (os != null) os.close();
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    /** 打开系统文件选择器挑照片；挑完由 MainActivity 逐张回调 window.__onGalleryItem。 */
+    @JavascriptInterface
+    public void pickExpPhotos() {
+        try {
+            act.startExpPhotoPick();
+        } catch (Exception e) {
+            act.pushGalleryDone(0, "打不开选择器");
+        }
     }
 
     /* ---------------- 权限 / 跳转 ---------------- */

@@ -2,8 +2,10 @@ package com.liferpg.control;
 
 import android.accessibilityservice.AccessibilityService;
 import android.app.NotificationManager;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.ResolveInfo;
 import android.os.Build;
 import android.os.Handler;
@@ -53,7 +55,13 @@ public class AppWatcher extends AccessibilityService {
        余额见底、正在拦截时无条件回到 1 秒 —— 那时候慢一拍就会放人过去。
        窗口事件本身仍会即时触发裁决，不必靠轮询发现「换应用了」。 */
     private static final long TICK_URGENT_MS = 1000L;
-    private static final long TICK_SCREEN_OFF_MS = 5000L;
+    /**
+     * 受管应用在前台时的上限间隔。这是唯一「晚一拍就多放人过去」的时刻，
+     * 档位再省也不能省这一档：极省电只在没人用受管应用的时候才真的慢下来。
+     */
+    private static final long TICK_ACTIVE_MS = 2000L;
+    /** 一次最多补记这么久。进程被冻结后回来按真实时长补，但别让时钟跳变把余额抽干。 */
+    private static final long MAX_CATCHUP_MS = 300000L;
 
     /** 每次窗口切换都打一行日志在真机上是有成本的，排查时再打开。 */
     private static final boolean DEBUG = false;
@@ -63,6 +71,10 @@ public class AppWatcher extends AccessibilityService {
     private Handler handler;
     private long lastTickAt = 0L;
     private long accMs = 0L;
+    /** 上一拍时屏幕是不是亮着：熄屏那段不能算成「在用」。 */
+    private boolean lastScreenOn = true;
+    /** 定时器现在是不是排着队。熄屏停表后为 false，靠屏幕广播或窗口事件叫起来。 */
+    private boolean ticking = false;
 
     private final Set<String> imePackages = new HashSet<String>();
     private final Set<String> launcherPackages = new HashSet<String>();
@@ -76,6 +88,7 @@ public class AppWatcher extends AccessibilityService {
         loadImePackages();
         loadLauncherPackages();
         startTicker();
+        registerScreenReceiver();      // 熄屏停表、亮屏恢复都靠它
         cleanupLegacyNotificationChannels();
         ShadeNotify.sync(this, Wallet.get(this));
         Log.d(TAG, "service connected");
@@ -97,12 +110,73 @@ public class AppWatcher extends AccessibilityService {
     private void startTicker() {
         if (handler == null) handler = new Handler(Looper.getMainLooper());
         handler.removeCallbacks(ticker);
+        ticking = true;
         handler.postDelayed(ticker, 1000);
     }
 
+    /**
+     * 停表。熄屏时调用：从此不再有任何定时唤醒，直到屏幕广播把 ticker 叫起来。
+     *
+     * 这里必须把 lastScreenOn 摆成 false、lastTickAt 归零：
+     * 恢复后的第一拍靠它们把 dt 压成 1 秒。否则「睡了一整夜」会被当成
+     * 「在受管应用里连续用了 8 小时」，一次性补扣、一睁眼就弹拦截页。
+     * 而且恢复路径不止一条（屏幕广播 / 窗口事件兜底），只能在停表这一处兜住。
+     */
     private void stopTicker() {
         if (handler != null) handler.removeCallbacks(ticker);
+        ticking = false;
+        lastScreenOn = false;
+        lastTickAt = 0L;
         flushAcc();
+    }
+
+    /* 屏幕开关广播：熄屏就彻底停表（0 唤醒），亮屏立刻恢复。
+       不用定时器去「发现屏幕亮了」—— 那要靠别的程序唤醒 CPU 时顺带跑，既费电又不保证。
+       SCREEN_ON / SCREEN_OFF 只能动态注册，所以不受后台隐式广播限制。 */
+    private final BroadcastReceiver screenReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            String a = intent == null ? null : intent.getAction();
+            if (Intent.ACTION_SCREEN_OFF.equals(a)) {
+                stopTicker();
+                if (DEBUG) Log.d(TAG, "screen off -> ticker stopped");
+            } else if (Intent.ACTION_SCREEN_ON.equals(a) || Intent.ACTION_USER_PRESENT.equals(a)) {
+                startTicker();
+                if (DEBUG) Log.d(TAG, "screen on -> ticker resumed");
+            }
+        }
+    };
+
+    private boolean receiverOn = false;
+
+    private void registerScreenReceiver() {
+        if (receiverOn) return;
+        try {
+            IntentFilter f = new IntentFilter();
+            f.addAction(Intent.ACTION_SCREEN_OFF);
+            f.addAction(Intent.ACTION_SCREEN_ON);
+            /* 解锁也算「回来了」：个别 ROM 会吞掉 SCREEN_ON，多听一个总没错 */
+            f.addAction(Intent.ACTION_USER_PRESENT);
+            if (Build.VERSION.SDK_INT >= 34) {
+                /* Android 14+ 动态注册要么声明导出、要么声明不导出。只收系统广播本可省略，
+                   写 NOT_EXPORTED 也不影响系统广播投递，免得个别 ROM 的严格实现直接抛异常。 */
+                registerReceiver(screenReceiver, f, Context.RECEIVER_NOT_EXPORTED);
+            } else {
+                registerReceiver(screenReceiver, f);
+            }
+            receiverOn = true;
+        } catch (Exception ignored) {
+            /* 注册失败不影响正确性：tick 自己会发现黑屏停表，恢复靠窗口事件兜底 */
+        }
+    }
+
+    private void unregisterScreenReceiver() {
+        if (!receiverOn) return;
+        try {
+            unregisterReceiver(screenReceiver);
+        } catch (Exception ignored) {
+        }
+        receiverOn = false;
     }
 
     private final Runnable ticker = new Runnable() {
@@ -113,7 +187,9 @@ public class AppWatcher extends AccessibilityService {
                 next = tick();
             } catch (Exception ignored) {
             }
-            if (handler != null) handler.postDelayed(this, next);
+            /* next < 0 = 这一拍发现黑屏了，就地停表，不排下一拍（真正 0 唤醒） */
+            if (handler != null && next > 0L) handler.postDelayed(this, next);
+            else ticking = false;
         }
     };
 
@@ -121,34 +197,68 @@ public class AppWatcher extends AccessibilityService {
     private long tick() {
         Wallet w = Wallet.get(this);
         long now = SystemClock.elapsedRealtime();
-        long dt = lastTickAt == 0L ? TICK_URGENT_MS : now - lastTickAt;
+        final boolean screenOn = isScreenOn();
+
+        long dt;
+        if (lastTickAt == 0L || !lastScreenOn) {
+            /* 服务刚连上，或者上一拍时屏幕还黑着：这一段不能算成「在受管应用里」 */
+            dt = TICK_URGENT_MS;
+        } else {
+            dt = now - lastTickAt;
+            if (dt <= 0L) dt = TICK_URGENT_MS;
+            /* 进程被系统冻结过（间隔长得离谱）：屏幕一直亮着就是真在用，按实际补；
+               旧写法把超过 10 秒的间隔一律当成 1 秒，极省电档位下会严重少扣，
+               余额永远降不到 0，拦截就再也不来了 */
+            if (dt > MAX_CATCHUP_MS) dt = MAX_CATCHUP_MS;
+        }
         lastTickAt = now;
-        /* 超过 10 秒的间隔当成刚唤醒：宁可少算，也不把熄屏那段时间算进去 */
-        if (dt <= 0 || dt > 10000L) dt = TICK_URGENT_MS;
+        lastScreenOn = screenOn;
 
         final long base = w.tickMs();          // 用户在「意 → 守护频率」里选的档位
 
-        boolean screenOn = isScreenOn();
         String pkg = GuardState.fgPackage;
         boolean counting = screenOn && w.isManaged(pkg) && w.guardOn() && w.enforce();
         if (counting) {
             accMs += dt;
-            if (accMs >= CHARGE_CHUNK_MS || w.balance() <= 0) flushAcc();
+            /* 用「有效余额」判定：慢档位下 accMs 最多攒 20 秒才落盘，只看钱包会一直看高，
+               于是余额明明用光了还判成「还有」，拦截永远不来 */
+            if (accMs >= CHARGE_CHUNK_MS || effBalance(w) <= 0L) flushAcc();
         } else {
             flushAcc();
         }
 
-        /* 熄屏时没人会用受管应用：不查前台、不刷通知，节奏再放慢一档 */
-        if (!screenOn) return Math.min(15000L, Math.max(TICK_SCREEN_OFF_MS, base));
+        /* 熄屏：没人会用受管应用。这一拍之后就不排下一拍了 —— 屏幕亮起由屏幕广播叫醒，
+           熄屏期间零定时唤醒。走 stopTicker() 统一停表，标志位一并归位，
+           恢复第一拍只算 1 秒（旧写法是「放慢到 5/8 秒继续轮询」，实际只是被别的
+           程序唤醒 CPU 时顺带做一趟无用功）。 */
+        if (!screenOn) {
+            stopTicker();
+            return -1L;
+        }
 
         syncNow();
-        ShadeNotify.sync(this, w);
+        ShadeNotify.sync(this, w, effBalance(w));
 
+        final long left = effBalance(w);
         /* 正在拦截，或者余额已经见底：这时候慢一拍就会放人过去，回到最快 */
-        if (GuardState.blockedPkg.length() > 0 || w.balance() <= 0L) return TICK_URGENT_MS;
-        /* 余额不到 1 分钟：提前加速，别刚好卡在两次轮询之间 */
-        if (counting && w.balance() <= 60000L) return TICK_URGENT_MS;
+        if (GuardState.blockedPkg.length() > 0 || left <= 0L) return TICK_URGENT_MS;
+        /* 受管应用在前台：这是唯一「晚一拍就多放人过去」的时刻，档位再省也压到 2 秒 */
+        if (w.guardOn() && w.enforce() && w.isManaged(GuardState.fgPackage)) {
+            return left <= 60000L ? TICK_URGENT_MS : TICK_ACTIVE_MS;
+        }
         return base;                            // 其余时候由用户选的频率说了算
+    }
+
+    /**
+     * 有效余额 = 钱包里已落盘的余额 − 还没落盘的那几秒（accMs）。
+     * 扣费是攒够 20 秒才写一次文件的，只看 balance() 会最多高估 20 秒；
+     * 在 8 秒档位下这足以让「已经用光」判成「还有」，拦截就这样漏掉了。
+     */
+    private long effBalance(Wallet w) {
+        if (w == null) return 0L;
+        long bal = w.balance();
+        if (accMs <= 0L) return bal;
+        return bal - accMs;
     }
 
     private void flushAcc() {
@@ -207,6 +317,15 @@ public class AppWatcher extends AccessibilityService {
         CharSequence cn = event.getClassName();
         final String cls = cn == null ? "" : cn.toString();
         if (DEBUG) Log.d(TAG, "event pkg=" + pkg + " class=" + cls + " full=" + full);
+
+        /* 兜底，两件事各管一种毛病：
+           ① 表是停着的（熄屏停表了，或者这个 ROM 把屏幕广播吞了）——
+              窗口事件本身就能证明「屏幕亮着、有前台」，比广播更硬，直接叫起来。
+              熄屏期间几乎不会有窗口事件，所以不会被误叫醒；真叫醒了也只多跑一拍就自动停。
+           ② 表排着队但久到离谱（个别 ROM 会把 handler 队列冻掉，表现为「计时停了、也拦不住」）——
+              重新起一拍，把队排回去。 */
+        if (!ticking) startTicker();
+        else if (SystemClock.elapsedRealtime() - lastTickAt > 30000L) startTicker();
 
         // 拦截页本身也是本包的窗口（TYPE_ACCESSIBILITY_OVERLAY），一加窗系统就会回送
         // TYPE_WINDOW_STATE_CHANGED。旧逻辑把它当成「用户回到本 App」，于是刚盖上就被
@@ -283,7 +402,8 @@ public class AppWatcher extends AccessibilityService {
     public void syncNow() {
         try {
             Wallet w = Wallet.get(this);
-            boolean on = w.guardOn() && w.enforce() && w.balance() <= 0L;
+            /* 判定一律用有效余额：还没落盘的那几秒也是真花了，不能当成还剩下 */
+            boolean on = w.guardOn() && w.enforce() && effBalance(w) <= 0L;
             if (!on) {
                 release("guard off / balance available");
                 return;
@@ -351,6 +471,8 @@ public class AppWatcher extends AccessibilityService {
     }
 
     private void block(String pkg, long now, Wallet w) {
+        /* 刚锁上：先把攒着没落盘的那几秒结清，余额和通知栏才对得上 */
+        if (!pkg.equals(GuardState.blockedPkg)) flushAcc();
         GuardState.blockedPkg = pkg;
         GuardState.lastConfirmedAt = now;
         GuardState.leaveSince = 0L;
@@ -380,7 +502,7 @@ public class AppWatcher extends AccessibilityService {
     private void reassert(String pkg) {
         try {
             Wallet w = Wallet.get(this);
-            if (w.guardOn() && w.enforce() && w.balance() <= 0L && w.isManaged(pkg)) {
+            if (w.guardOn() && w.enforce() && effBalance(w) <= 0L && w.isManaged(pkg)) {
                 BlockOverlay.show(this, w.labelOf(pkg));
             }
         } catch (Exception ignored) {
@@ -458,6 +580,7 @@ public class AppWatcher extends AccessibilityService {
 
     @Override
     public boolean onUnbind(Intent intent) {
+        unregisterScreenReceiver();
         stopTicker();
         GuardState.accessibilityConnected = false;
         GuardState.clearBlock();
@@ -468,6 +591,7 @@ public class AppWatcher extends AccessibilityService {
 
     @Override
     public void onDestroy() {
+        unregisterScreenReceiver();
         stopTicker();
         GuardState.accessibilityConnected = false;
         GuardState.watcher = null;
