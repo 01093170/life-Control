@@ -1517,7 +1517,12 @@ function normalizeWealth(w){
   out.autoCat = Object.assign({on:true,lowT:20,highT:1000}, out.autoCat||{});
   if('merchantMem' in out) delete out.merchantMem;      // 商户记忆已移除
   ['items','incomes','expenses','assets','fixed'].forEach(k=>{ if(!Array.isArray(out[k])) out[k]=[]; });
-  out.expenses = out.expenses.filter(e=>e && e.id);
+  /* 先把数组里的 null / 字符串清掉：以前 out.fixed.forEach(f=>f.cycle) 遇到一个 null 就整段抛，
+     loadState 的大 try 直接判空，用户数据全没 */
+  ['items','incomes','assets','fixed'].forEach(k=>{
+    out[k] = out[k].filter(x=>x && typeof x==='object' && !Array.isArray(x));
+  });
+  out.expenses = out.expenses.filter(e=>e && typeof e==='object' && e.id);
   out.fixed.forEach(f=>{
     if(['month','quarter','year'].indexOf(f.cycle)<0) f.cycle='month';
     if(!f.settled || typeof f.settled!=='object') f.settled={};
@@ -1580,14 +1585,40 @@ function normalizeHealthExp(list){
     };
   });
 }
+/* 读盘 + 迁移。老版本是「一个大 try 包住全部迁移，出错就返回空 state」，
+   等于给用户数据判死刑：任一数组里混进一个 null，整页就全空，
+   下一次 save() 再把空壳写回磁盘，数据就真没了。
+   现在改成：逐段迁移、哪段炸只跳过哪段，用户原始字段始终保留在 merged 里。 */
 function loadState(){
   const clone = obj => JSON.parse(JSON.stringify(obj));
-  try{
-    const raw = localStorage.getItem('lifeRPG.v1');
-    if(!raw) return clone(DEFAULT_STATE);
-    const s = JSON.parse(raw);
-    const merged = Object.assign(clone(DEFAULT_STATE), s);
-    merged.pref = Object.assign({skillSort:'recent'}, merged.pref);
+  let raw = null;
+  try{ raw = localStorage.getItem('lifeRPG.v1'); }catch(e){}
+  if(!raw) return clone(DEFAULT_STATE);
+  let s = null;
+  try{ s = JSON.parse(raw); }
+  catch(e){
+    /* 截断 / 损坏：原文先单独留一份，绝不直接丢掉 */
+    window.__loadFatal = 'parse: ' + ((e && e.message) || e);
+    try{ localStorage.setItem('lifeRPG.v1.broken', raw); }catch(_){}
+    return clone(DEFAULT_STATE);
+  }
+  if(!s || typeof s!=='object' || Array.isArray(s)){
+    window.__loadFatal = 'shape';
+    return clone(DEFAULT_STATE);
+  }
+  const merged = Object.assign(clone(DEFAULT_STATE), s);
+  const warn = [];
+  const step = function(name, fn){
+    try{ fn(); }catch(e){ warn.push(name + ': ' + ((e && e.message) || e)); }
+  };
+  const arr = function(v){ return Array.isArray(v) ? v : []; };
+  const objs = function(v){ return arr(v).filter(function(x){ return x && typeof x==='object'; }); };
+
+  step('pref', function(){
+    merged.pref = Object.assign({skillSort:'recent', skillTab:'list'}, merged.pref||{});
+    if(['recent','created','level'].indexOf(merged.pref.skillSort)<0) merged.pref.skillSort='recent';
+  });
+  step('checkinStats', function(){
     /* 旧数据没有打卡总账：补上，历史累计无法回溯，从这次改动之后开始记 */
     merged.checkinStats = Object.assign({total:0,days:[],focusMs:0}, merged.checkinStats||{});
     if(!Array.isArray(merged.checkinStats.days)) merged.checkinStats.days=[];
@@ -1596,26 +1627,31 @@ function loadState(){
     merged.checkinStats.total = isFinite(_ct) && _ct>0 ? Math.round(_ct) : 0;
     const _fm = Number(merged.checkinStats.focusMs);
     merged.checkinStats.focusMs = isFinite(_fm) && _fm>0 ? Math.round(_fm) : 0;
-    if(['recent','created','level'].indexOf(merged.pref.skillSort)<0) merged.pref.skillSort='recent';
-    /* 专注按天账本：旧数据没有，补空对象；技能里那份顺手清掉非法键、只留最近一年多的 */
-    merged.focusLog = normalizeFocusLog(merged.focusLog);
-    merged.wealth = normalizeWealth(merged.wealth);
-    merged.insights = (merged.insights||[]).filter(x=>x&&x.id&&x.skillId);
-    // 职业：补齐发薪记录数组（旧数据无 pays，首次使用时预期收入/工时作为兜底）
-    merged.career = Object.assign({current:{}, target:{}}, merged.career);
-    merged.career.current = Object.assign({name:'',income:0,hours:8,satisfaction:3,pays:[]}, merged.career.current);
-    merged.career.current.pays = (merged.career.current.pays||[]).filter(p=>p && p.month);
-    merged.career.target = Object.assign({name:'',income:0,skills:[]}, merged.career.target);
+  });
+  /* 专注按天账本：旧数据没有，补空对象；技能里那份顺手清掉非法键、只留最近一年多的 */
+  step('focusLog', function(){ merged.focusLog = normalizeFocusLog(merged.focusLog); });
+  step('wealth', function(){ merged.wealth = normalizeWealth(merged.wealth); });
+  step('insights', function(){ merged.insights = objs(merged.insights).filter(x=>x.id&&x.skillId); });
+  step('career', function(){
+    merged.career = Object.assign({current:{}, target:{}}, merged.career||{});
+    merged.career.current = Object.assign({name:'',income:0,hours:8,satisfaction:3,pays:[]}, merged.career.current||{});
+    merged.career.current.pays = objs(merged.career.current.pays).filter(p=>p.month);
+    merged.career.target = Object.assign({name:'',income:0,skills:[]}, merged.career.target||{});
+    if(!Array.isArray(merged.career.target.skills)) merged.career.target.skills=[];
+  });
+  step('skills', function(){
+    merged.skills = objs(merged.skills);
     // 旧版 4 个必填字段（识别标志/核心任务/有效示例/无效示例）合并为单一 text 字段
-    (merged.skills||[]).forEach(sk=>{
+    merged.skills.forEach(sk=>{
       if(typeof sk.checkins!=='number') sk.checkins=0;
-      normalizeSkillXp(sk);        // 升级条件从「打卡次数」改成「专注时长」
+      sk.levels = objs(sk.levels);   // 先剔掉空层，再让 normalizeSkillXp 补到 5 层
+      normalizeSkillXp(sk);          // 升级条件从「打卡次数」改成「专注时长」
       if(sk.ck && typeof sk.ck==='object') sk.ck.log = normalizeFocusLog(sk.ck.log);
-      (sk.levels||[]).forEach(lv=>{
-        if(lv && lv.hint===undefined) lv.hint='';
-        if(lv && lv.tip===undefined) lv.tip='';
-        if(lv && (typeof lv.need!=='number' || lv.need<1)) lv.need=DEFAULT_LV_NEED;
-        if(lv && lv.text===undefined && (lv.flag||lv.task||lv.valid||lv.invalid)){
+      sk.levels.forEach(lv=>{
+        if(lv.hint===undefined) lv.hint='';
+        if(lv.tip===undefined) lv.tip='';
+        if(typeof lv.need!=='number' || lv.need<1) lv.need=DEFAULT_LV_NEED;
+        if(lv.text===undefined && (lv.flag||lv.task||lv.valid||lv.invalid)){
           lv.text=[lv.flag&&'识别标志：'+lv.flag, lv.task&&'核心任务：'+lv.task,
                    lv.valid&&'有效示例：'+lv.valid, lv.invalid&&'无效示例：'+lv.invalid]
                   .filter(Boolean).join('\n');
@@ -1629,21 +1665,105 @@ function loadState(){
         delete sk.tip;
       }
     });
-    // 技能：补发身份色与最近编辑时间（旧数据没有 tone / updatedAt）
-    normalizeSkillTones(merged.skills||[]);
-    // 旧版 emoji 图标迁移为新版图标名
-    (merged.wealth.items||[]).forEach(it=>{ it.icon = LEGACY_ICONS[it.icon] || (IC[it.icon]?it.icon:'box'); });
-    (merged.health.diseases||[]).forEach(d=>{ d.icon = LEGACY_ICONS[d.icon] || (IC[d.icon]?d.icon:'activity'); });
+  });
+  // 技能：补发身份色与最近编辑时间（旧数据没有 tone / updatedAt）
+  step('skillTones', function(){ normalizeSkillTones(objs(merged.skills)); });
+  // 旧版 emoji 图标迁移为新版图标名
+  step('icons', function(){
+    merged.wealth = Object.assign({items:[]}, merged.wealth||{});
+    merged.wealth.items = objs(merged.wealth.items);
+    merged.wealth.items.forEach(it=>{ it.icon = LEGACY_ICONS[it.icon] || (IC[it.icon]?it.icon:'box'); });
+    merged.health = Object.assign({birthday:null, diseases:[], exp:[]}, merged.health||{});
+    merged.health.diseases = objs(merged.health.diseases);
+    merged.health.diseases.forEach(d=>{ d.icon = LEGACY_ICONS[d.icon] || (IC[d.icon]?d.icon:'activity'); });
     merged.health.exp = normalizeHealthExp(merged.health.exp);
-    return merged;
-  }catch(e){ return clone(DEFAULT_STATE); }
+  });
+  if(warn.length){
+    window.__loadWarn = warn;
+    try{ localStorage.setItem('lifeRPG.diag.v1', JSON.stringify({at:new Date().toISOString(), warn:warn})); }catch(_){}
+  }
+  return merged;
 }
+/* ---------- 每日自动快照 ----------
+   localStorage 只有一份主数据，被写坏就没有「上一次」可退。
+   每天第一次写入后，把写入前那份旧值原样存进独立键（只留一天），
+   数据管理里可以一键回到昨天。主数据超过 1.2MB 就不存，免得快照把配额吃光。 */
+const SNAP_KEY = 'lifeRPG.v1.day';
+function tickDailySnapshot(prevText){
+  try{
+    if(!prevText || prevText.length < 200 || prevText.length > 1200000) return;
+    const day = new Date().toISOString().slice(0,10);
+    let meta = null;
+    try{ meta = JSON.parse(localStorage.getItem(SNAP_KEY)||'null'); }catch(e){ meta = null; }
+    if(meta && meta.day === day) return;      /* 今天已经存过：保留更早那份好的，别用今天的覆盖 */
+    localStorage.setItem(SNAP_KEY, JSON.stringify({day:day, at:new Date().toISOString(), text:prevText}));
+  }catch(e){ /* 配额不够就放弃快照，绝不拖累主数据写入 */ }
+}
+function snapMeta(){
+  try{ const o = JSON.parse(localStorage.getItem(SNAP_KEY)||'null'); return (o && o.text) ? o : null; }catch(e){ return null; }
+}
+function snapCardHTML(){
+  const s = snapMeta();
+  if(!s) return '';
+  const kb = Math.max(1, Math.round(String(s.text||'').length/1024));
+  return '<div class="card" style="margin-bottom:10px;border-color:rgb(var(--ok-rgb)/.3)">'
+    + '<h3 style="margin-bottom:6px">' + ic('clock',15) + ' 每日自动快照</h3>'
+    + '<div class="sub" style="margin-bottom:10px">' + esc(String(s.at||'').slice(0,16).replace('T',' '))
+    + ' 的完整状态（' + kb + ' KB）。这是写入前自动留的上一份，主数据万一坏了可以从这里退回去。</div>'
+    + '<button class="btn btn-ghost" onclick="restoreSnapshot()">用这份快照还原</button></div>';
+}
+function restoreSnapshot(){
+  const s = snapMeta();
+  if(!s){ toast('还没有可用的快照'); return; }
+  uiAsk({ title:'用快照还原？', desc:'当前数据会被 ' + String(s.at||'').slice(0,10) + ' 的快照整份覆盖。', ok:'还原', cancel:'取消', danger:true, onOk:function(){
+    try{
+      const o = JSON.parse(s.text);
+      applySnapshot(o, true, function(){
+        try{ toast('已还原到 ' + String(s.at||'').slice(0,10) + ' 的数据'); }catch(e){}
+        try{ closeModal(); }catch(e){}
+      });
+    }catch(e){ toast('快照解析失败'); }
+  }});
+}
+
+/* 空壳判定：技能 / 账目 / 物品 / 疾病 / 体验 / 目标全空，就当这份数据「没什么可保住」 */
+function bareState(s){
+  if(!s) return true;
+  const n = v => Array.isArray(v) ? v.length : 0;
+  const w = s.wealth || {}, h = s.health || {};
+  return n(s.skills)===0 && n(s.insights)===0
+      && n(w.items)===0 && n(w.incomes)===0 && n(w.expenses)===0
+      && n(w.assets)===0 && n(w.fixed)===0
+      && n(h.diseases)===0 && n(h.exp)===0
+      && !(s.career && s.career.current && String(s.career.current.name||'').trim());
+}
+let __saveFrozen = false;
 function save(){
-  try{ localStorage.setItem('lifeRPG.v1', JSON.stringify(state)); }
+  if(__saveFrozen) return;
+  let text = null;
+  try{ text = JSON.stringify(state); }catch(e){ text = null; }
+  if(text==null){ notifySaveFail(); return; }
+  /* 防空覆盖：只有「读盘时已经报错」才拦。正常把内容全删光不触发，
+     因为那时既没有 __loadFatal 也没有 __loadWarn。
+     没有这道闸，loadState 一失败，随手点一下就把满盘数据盖成空壳。 */
+  if((window.__loadFatal || (window.__loadWarn && window.__loadWarn.length)) && bareState(state)){
+    let prev = null;
+    try{ prev = localStorage.getItem('lifeRPG.v1'); }catch(e){}
+    if(prev && prev.length > 500){
+      __saveFrozen = true;
+      try{ if(typeof toast==='function') toast('数据读取异常，已暂停写入以免覆盖；请到「数据管理」还原备份'); }catch(_){}
+      return;
+    }
+  }
+  let prev = null;
+  try{ prev = localStorage.getItem('lifeRPG.v1'); }catch(e){}
+  try{ localStorage.setItem('lifeRPG.v1', text); }
   catch(e){
     // 打包 App 的 WebView 若未开启本地存储 / 配额受限，会在这里失败
     notifySaveFail();
+    return;
   }
+  tickDailySnapshot(prev);   /* 主数据落盘成功后再留上一份，顺序别反 */
 }
 /* 写盘失败的统一提示：节流 8 秒，避免连点时刷屏 */
 let _saveFailAt = 0;
@@ -8163,6 +8283,7 @@ function openDataModal(){
       </div>
       <div class="sub" style="margin-top:8px">顺序别反：<b>先还原数据，再导入原图</b>，否则对不上号。</div>
     </div>
+    ${snapCardHTML()}
     <div class="card" style="margin-bottom:10px">
       <h3 style="margin-bottom:6px">${ic('upload',15)} 导入数据</h3>
       <div class="sub" style="margin-bottom:10px">用之前导出的 JSON：生活数据将被覆盖，日记按较新版本合并</div>
@@ -10021,6 +10142,21 @@ if(location.search.indexOf('selftest')>=0){
     })());
     ok('时长超过 60 分钟按小时说', fmtMinCN(30)==='30分' && fmtMinCN(60)==='1小时'
       && fmtMinCN(90)==='1小时30分' && fmtMinCN(300)==='5小时');
+    ok('每日快照：写盘后留一份上一版，能读回来', (function(){
+      try{
+        localStorage.removeItem('lifeRPG.v1.day');
+        const sample = JSON.stringify({skills:[{id:'a'}], pad:new Array(300).join('x')});
+        tickDailySnapshot(sample);
+        const m = snapMeta();
+        const good = !!m && m.text.indexOf('"pad"')>=0 && /^\d{4}-\d{2}-\d{2}$/.test(m.day||'');
+        localStorage.removeItem('lifeRPG.v1.day');
+        return good;
+      }catch(e){ return false; }
+    })());
+    ok('空壳判定：只剩空数组就是「没东西可保住」', (function(){
+      return bareState({skills:[{id:'x'}]})===false
+          && bareState({skills:[],wealth:{},health:{},insights:[]})===true;
+    })());
     ok('坚果云卡片和 R2 一样：状态 + 三按钮，账号收进「设置」弹窗', (function(){
       const h=Yi.jgyCardHTML();
       return h.indexOf('openJgySettings')>=0 && h.indexOf('type="password"')<0
