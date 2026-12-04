@@ -21,6 +21,8 @@
   --danger:#dc2626;--danger-rgb:220 38 38;
   --info:#2563eb;--info-rgb:37 99 235;
   --violet:#7c3aed;--violet-rgb:124 58 237;
+  /* 金：第 5 阶段进度条专用（warn 是琥珀，混用会分不清「提醒」和「满级」） */
+  --gold:#c08b1f;--gold-rgb:192 139 31;
   /* ===== 派生色：自动跟随语义色，禁止另写字面色 ===== */
   --accent-soft:rgb(var(--accent-rgb)/.08);
   --accent-soft2:rgb(var(--accent-rgb)/.12);
@@ -47,6 +49,7 @@ body[data-theme="paper"]{
   --danger:#b3382f;--danger-rgb:179 56 47;
   --info:#a8563a;--info-rgb:168 86 58;
   --violet:#8a4fb3;--violet-rgb:138 79 179;
+  --gold:#9c7418;--gold-rgb:156 116 24;
   --bar-bg:rgb(246 243 236/.92);--nav-bg:rgb(246 243 236/.96);
   --shadow-1:0 1px 2px rgba(90,74,52,.06);
 }
@@ -59,21 +62,9 @@ body[data-theme="dark"]{
   --danger:#e5736a;--danger-rgb:229 115 106;
   --info:#8ab4d8;--info-rgb:138 180 216;
   --violet:#c39af0;--violet-rgb:195 154 240;
+  --gold:#e2c072;--gold-rgb:226 192 114;
   --bar-bg:rgb(26 24 21/.94);--nav-bg:rgb(26 24 21/.96);
   --shadow-1:0 1px 3px rgba(0,0,0,.35);
-}
-/* ---------- iOS 主题（Apple 系统观感，文字色改用加深版保证可读） ---------- */
-body[data-theme="ios"]{
-  --bg:#f2f2f7;--surface:#ffffff;--surface-2:#f2f2f7;--line:#e5e5ea;
-  --ink-1:#000000;--ink-2:#68686d;
-  --accent:#0066cc;--accent-rgb:0 102 204;--accent-ink:#ffffff;
-  --ok:#1f7a34;--ok-rgb:31 122 52;
-  --warn:#b25000;--warn-rgb:178 80 0;
-  --danger:#d70015;--danger-rgb:215 0 21;
-  --info:#0066cc;--info-rgb:0 102 204;
-  --violet:#8944ab;--violet-rgb:137 68 171;
-  --bar-bg:rgb(242 242 247/.94);--nav-bg:rgb(249 249 249/.94);
-  --shadow-1:0 1px 3px rgba(0,0,0,.05);
 }
 /* 别名必须在 body 上声明：自定义属性在 :root 会按 :root 的值提前求值，
    子元素继承到的是死值，换主题时就失效了 */
@@ -191,7 +182,7 @@ h3 svg{color:var(--sub);flex:none}
 /* ---------- 表单 ---------- */
 .field{margin-bottom:12px}
 .field label{display:block;font-size:var(--fs-12);color:var(--sub);margin-bottom:5px;font-weight:600}
-.field input[type=text],.field input[type=number],.field input[type=date],.field select,.field textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 12px;font-size:var(--fs-15);font-family:inherit;outline:none;transition:border-color .15s,box-shadow .15s}
+.field input[type=text],.field input[type=number],.field input[type=date],.field input[type=password],.field select,.field textarea{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 12px;font-size:var(--fs-15);font-family:inherit;outline:none;transition:border-color .15s,box-shadow .15s}
 .field textarea{min-height:64px;resize:vertical;line-height:1.5}
 .field textarea.auto{resize:none;overflow:hidden}
 /* 长文本编辑区：行高/字距/内边距对齐阅读态，避免中文大段堆在一起 */
@@ -203,7 +194,9 @@ h3 svg{color:var(--sub);flex:none}
 /* 点文本即可编辑，阅读态不再放「✎ 编辑」；只有编辑态才出现一颗小小的「完成」 */
 .lv-done{background:var(--acc-08);border:none;color:var(--accent);font-size:var(--fs-12);font-weight:700;padding:4px 11px;cursor:pointer;font-family:inherit;border-radius:99px;letter-spacing:.3px}
 .lv-done:active{background:var(--acc-12)}
-.lv-read{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:9px 12px;color:var(--text);font-size:var(--fs-13);line-height:1.72;letter-spacing:.2px;white-space:pre-wrap;word-break:break-word;cursor:text;transition:background .15s}
+.lv-read{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 12px;color:var(--text);font-size:var(--fs-13);line-height:1.72;letter-spacing:.2px;white-space:pre-wrap;word-break:break-word;cursor:text;transition:background .15s}
+/* 本等级内容 / 阶段考核 / 本等级的编辑态也铺页面底色，别在卡片里再挖一块灰 */
+.lv-file .rte{background:var(--bg)}
 .lv-read:hover{background:var(--card)}
 .lv-read p{margin:0 0 9px}
 .lv-read p:last-child{margin-bottom:0}
@@ -274,10 +267,15 @@ body[data-theme="dark"] .rte-bar .r-blue{color:#7db3ff}
 .sk-body{flex:1;min-width:0}
 .sk-title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .sk-name{font-size:var(--fs-17);font-weight:800;letter-spacing:-.2px;color:var(--ink-1)}
-.sk-lv{font-size:var(--fs-11);font-weight:700;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap;letter-spacing:.2px}
-.sk-lv.is-max{color:var(--accent);background:var(--acc-08);border-color:var(--acc-20)}
+/* 等级徽章跟进度条同一套阶段色：1 绿 · 2 蓝 · 3 紫 · 4 红 · 5 金（--barRgb 由 lvBarVars 给） */
+.sk-lv{font-size:var(--fs-11);font-weight:700;color:var(--bar,var(--ink-2));background:rgb(var(--barRgb,0 0 0)/.11);border:1px solid rgb(var(--barRgb,0 0 0)/.3);border-radius:999px;padding:2px 8px;white-space:nowrap;letter-spacing:.2px}
+.sk-lv.is-max{box-shadow:0 0 8px var(--barGlow,rgb(var(--gold-rgb)/.5))}
 .sk-hint{font-size:var(--fs-12);color:var(--ink-2);margin-top:5px;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sk-meta{font-size:var(--fs-11);color:var(--ink-2);margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.sk-meta{font-size:var(--fs-11);color:var(--ink-2);margin-top:3px;font-variant-numeric:tabular-nums;letter-spacing:.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-meta .sk-xp{display:block;position:relative;height:7px;margin-top:5px;border-radius:999px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
+.sk-meta .sk-xp>i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--bar,var(--green));transition:width .45s cubic-bezier(.2,.8,.3,1)}
+.sk-meta .sk-xp>i.full{box-shadow:0 0 6px var(--barGlow,rgb(var(--ok-rgb)/.55))}
 .sk-check{position:relative;flex:none;font-size:var(--fs-12);font-weight:700;color:var(--accent);background:var(--acc-08);border:1px solid var(--acc-20);border-radius:999px;padding:8px 14px;min-height:40px;font-family:inherit;cursor:pointer}
 .sk-check::after{content:"";position:absolute;inset:-4px;border-radius:999px}
 .sk-check:active{transform:scale(.95);background:var(--acc-12)}
@@ -313,16 +311,30 @@ body[data-theme="dark"] .rte-bar .r-blue{color:#7db3ff}
 /* ---------- 修炼打卡 · 经验条（绿色） ---------- */
 .xp-row{display:flex;align-items:center;gap:8px;margin-top:9px}
 .xp-track{position:relative;flex:1;height:8px;border-radius:999px;background:var(--card2);border:1px solid var(--line);overflow:hidden}
-.xp-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--green);transition:width .5s cubic-bezier(.2,.8,.3,1)}
-.xp-fill.xp-full{box-shadow:0 0 8px rgb(var(--ok-rgb)/.5)}
+.xp-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--bar,var(--green));transition:width .5s cubic-bezier(.2,.8,.3,1)}
+.xp-fill.xp-full{box-shadow:0 0 8px var(--barGlow,rgb(var(--ok-rgb)/.5))}
 .xp-num{font-size:var(--fs-11);font-weight:700;color:var(--sub);white-space:nowrap;flex:none}
-.xp-max{font-size:var(--fs-11);font-weight:800;color:var(--green);white-space:nowrap;flex:none;letter-spacing:.5px}
+.xp-max{font-size:var(--fs-11);font-weight:800;color:var(--bar,var(--green));white-space:nowrap;flex:none;letter-spacing:.5px}
 .xp-btn{flex:none;font-size:var(--fs-12);font-weight:700;color:#fff;background:var(--green);border:none;border-radius:999px;padding:5px 12px;cursor:pointer;font-family:inherit;box-shadow:0 1px 4px rgb(var(--ok-rgb)/.35)}
 .xp-btn-sm{padding:3px 11px;font-size:var(--fs-12)}
 .xp-btn:active{transform:scale(.94)}
 .xp-btn.xp-done{background:var(--card2);color:var(--sub);border:1px solid var(--line);box-shadow:none;cursor:default}
 .xp-big{height:14px;border-radius:999px}
 .xp-big .xp-fill{border-radius:999px}
+/* ---------- 成就（技能详情 · 抄体验模块的性子：标题 + 日期 + 收获 + 照片） ---------- */
+.ach-list{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.ach-item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);cursor:pointer}
+.ach-item:active{border-color:var(--acc-40)}
+.ach-h{display:flex;align-items:baseline;gap:8px}
+.ach-h b{font-size:var(--fs-13);font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ach-h span{margin-left:auto;font-size:var(--fs-11);color:var(--sub);flex:none;font-variant-numeric:tabular-nums}
+.ach-note{margin-top:5px;font-size:var(--fs-12);line-height:1.7;color:var(--text);word-break:break-word}
+.ach-note p{margin:0 0 6px}
+.ach-note p:last-child{margin-bottom:0}
+.ach-phs{display:flex;gap:6px;margin-top:8px;overflow:hidden}
+.ach-phs i{width:58px;height:58px;border-radius:9px;flex:none;background:var(--card2) center/cover no-repeat;border:1px solid var(--line)}
+.ach-empty{border:1px dashed var(--line);border-radius:12px;padding:16px 12px;text-align:center;color:var(--sub);font-size:var(--fs-12);line-height:1.7}
+
 /* ---------- 悟道树（深蓝夜空 · 金色发光世界树） ---------- */
 .seg-count{font-size:var(--fs-11);font-weight:800;color:var(--accent);background:var(--acc-12);border-radius:999px;padding:1px 7px;margin-left:2px}
 .tree-stage{position:relative;max-width:560px;margin:0 auto;border-radius:18px;overflow:hidden;border:1px solid rgba(255,205,110,.28);box-shadow:0 8px 30px rgba(10,16,36,.35)}
@@ -424,8 +436,9 @@ canvas.chart{width:100%;height:190px;display:block}
 /* ---------- 图标 / 杂项 ---------- */
 .ic{flex:none;vertical-align:-3px}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
-.dot-in{background:var(--green)}
-.dot-out{background:var(--red)}
+/* 顺手统一成「钱进来红、钱出去绿」：跟金额文字一套语义，别一处红一处绿 */
+.dot-in{background:var(--up)}
+.dot-out{background:var(--down)}
 /* ---------- 浮动新建按钮 ---------- */
 #fab{position:fixed;right:18px;bottom:calc(78px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--accent);color:#fff;border:none;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px var(--acc-40);z-index:25;cursor:pointer;transition:transform .15s}
 #fab:active{transform:scale(.9)}
@@ -449,7 +462,6 @@ canvas.chart{width:100%;height:190px;display:block}
 #page-diary{--dy-solid:#eef4fa}
 body[data-theme="paper"] #page-diary{--dy-solid:#f6f3ec}
 body[data-theme="dark"] #page-diary{--dy-solid:#1a1815}
-body[data-theme="ios"] #page-diary{--dy-solid:#f2f2f7}
 #page-diary *{box-sizing:border-box}
 #page-diary button{font-family:inherit;font-size:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--dy-line);background:var(--dy-card);color:var(--dy-ink);padding:8px 14px;line-height:1.3}
 #page-diary button:hover{border-color:var(--dy-accent)}
@@ -549,7 +561,8 @@ body[data-theme="ios"] #page-diary{--dy-solid:#f2f2f7}
 #dyEditorBody{flex:1;width:100%;min-height:0;overflow-y:auto;background:transparent;font-family:var(--dy-font-serif);font-size:var(--fs-17);line-height:1.85;padding:0 0 30px}
 #dyEditorTitle{border:0;background:transparent;font-family:var(--dy-font-serif);font-size:var(--fs-22);font-weight:600;padding:0;margin-bottom:8px;width:auto}
 #dyEditorTitle::placeholder{color:var(--dy-muted);font-weight:400}
-#page-diary .dy-readbody{font-family:var(--dy-font-serif);font-size:var(--fs-20);line-height:1.9;white-space:pre-wrap;word-break:break-word;margin-top:6px}
+#page-diary .dy-readbody{font-family:var(--dy-font-serif);font-size:var(--fs-17);line-height:1.85;white-space:pre-wrap;word-break:break-word;margin-top:6px}
+#page-diary .dy-readpos{font-size:var(--fs-12);color:var(--dy-muted);font-variant-numeric:tabular-nums;margin-left:6px;white-space:nowrap}
 #page-diary .dy-readhead h2{font-family:var(--dy-font-serif);font-size:var(--fs-22);margin:0 0 4px;line-height:1.35;word-break:break-word}
 #page-diary .dy-readhead .date{color:var(--dy-accent);font-size:var(--fs-13);font-weight:600}
 #page-diary .dy-readhead .meta{color:var(--dy-muted);font-size:var(--fs-12);margin-top:6px}
@@ -588,6 +601,12 @@ body[data-theme="ios"] #page-diary{--dy-solid:#f2f2f7}
 .yi-head .yi-ht{min-width:0;display:flex;flex-direction:column;line-height:1.4}
 .yi-head .yi-ht b{font-size:var(--fs-17);letter-spacing:3px;font-family:"Songti SC","Noto Serif SC",SimSun,serif;font-weight:600}
 .yi-head .yi-ht span{font-size:var(--fs-11);color:var(--sub)}
+/* 通知栏开关做成右上角一枚小图标：只出现在「剩余时间」这一页 */
+.yi-bell{margin-left:auto;flex:none;width:36px;height:36px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--card2);border:1px solid var(--line);color:var(--sub);cursor:pointer;transition:color .2s,background .2s,border-color .2s}
+.yi-bell svg{width:18px;height:18px;display:block}
+.yi-bell.on{color:var(--accent);background:var(--accent-soft2);border-color:var(--accent-line)}
+.yi-bell.warn{color:var(--warn);background:var(--warn-soft);border-color:var(--warn-line)}
 .yi-streak{margin-left:auto;text-align:right;font-size:var(--fs-11);color:var(--sub);white-space:nowrap}
 .yi-streak b{font-size:var(--fs-20);color:var(--accent);font-family:"Songti SC",SimSun,serif;font-weight:600}
 .yi-sec{display:flex;align-items:baseline;gap:8px;margin:20px 2px 9px;font-size:var(--fs-15);font-weight:700;letter-spacing:1px}
@@ -742,8 +761,6 @@ body[data-theme="ios"] #page-diary{--dy-solid:#f2f2f7}
 .yi-qdel{flex:none;width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--sub);font-size:var(--fs-17);line-height:1;cursor:pointer;font-family:inherit}
 .yi-qreset{background:none;border:none;color:var(--accent);font-size:var(--fs-11);cursor:pointer;font-family:inherit;text-decoration:underline;padding:0 2px}
 /* 数据管理里的坚果云卡 */
-#jgyCardBox .field input[type=password]{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px 12px;font-size:var(--fs-15);font-family:inherit;outline:none}
-#jgyCardBox .field input[type=password]:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--acc-12)}
 /* ---- 打卡统计：三格数字（连续 / 累计次数 / 累计专注） ---- */
 .ck-grid{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;border-top:1px solid var(--line);padding-top:11px}
 .ck-grid.alone{margin-top:0;border-top:none;padding-top:2px}
@@ -773,7 +790,12 @@ body[data-theme="ios"] #page-diary{--dy-solid:#f2f2f7}
 .ck-two b{display:block;font-family:"Songti SC",SimSun,serif;font-size:var(--fs-22);line-height:1.15;color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
 .ck-two b i{font-style:normal;font-size:var(--fs-11);font-weight:600;color:var(--sub);margin:0 1px 0 2px;letter-spacing:0}
 .ck-two span{display:block;margin-top:2px;font-size:var(--fs-11);color:var(--sub);letter-spacing:.2px}
-.ck-sec{display:flex;align-items:baseline;gap:8px;margin:20px 0 9px}
+.ck-mnav{display:flex;align-items:center;gap:8px;margin:16px 0 2px}
+.ck-mnav button{background:var(--card2);border:1px solid var(--line);color:var(--text);font-family:inherit;
+  font-size:var(--fs-12);line-height:1;padding:7px 10px;border-radius:9px;cursor:pointer}
+.ck-mnav button:disabled{opacity:.32;cursor:default}
+.ck-mnav b{flex:1;text-align:center;font-size:var(--fs-13);font-weight:700;letter-spacing:.3px}
+.ck-sec{display:flex;align-items:baseline;gap:8px;margin:14px 0 9px}
 .ck-sec b{font-size:var(--fs-13);font-weight:700}
 .ck-sec small{margin-left:auto;font-size:var(--fs-11);color:var(--sub)}
 .ck-heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
@@ -855,7 +877,6 @@ body.has-wall::before{
 body.has-wall.wall-baked::before{filter:none}
 body.has-wall{--bg:transparent;--card:rgba(255,255,255,.87);--card2:rgba(241,245,249,.72);--line:rgba(15,23,42,.10)}
 body.has-wall[data-theme="paper"]{--card:rgba(255,253,248,.89);--card2:rgba(251,248,242,.75);--line:rgba(120,100,70,.18)}
-body.has-wall[data-theme="ios"]{--card:rgba(255,255,255,.85);--card2:rgba(242,242,247,.7);--line:rgba(0,0,0,.07)}
 body.has-wall[data-theme="dark"]{--card:rgba(35,32,25,.89);--card2:rgba(42,38,32,.72);--line:rgba(255,255,255,.12)}
 body.has-wall #app{background:transparent}
 /* 从日记设置里打开「数据管理」时压在设置弹层之上 */
@@ -1030,10 +1051,14 @@ textarea.auto{resize:none;overflow-y:hidden}
 .expd-photos img{width:100%;display:block;border-radius:16px;background:var(--card2);
   min-height:90px;cursor:zoom-in}
 .expd-foot{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);text-align:center}
-/* 全屏看图：点一下退出 */
+/* 全屏看图：点一下退出；双指放大到 5 倍、放大后可拖动、双击回到 1 倍 */
 .expv{position:fixed;inset:0;z-index:210;background:rgba(0,0,0,.95);display:flex;
-  align-items:center;justify-content:center;padding:14px;animation:fadein .18s ease}
-.expv img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
+  align-items:center;justify-content:center;padding:14px;animation:fadein .18s ease;
+  touch-action:none;overflow:hidden}
+.expv img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;
+  touch-action:none;transform-origin:center center;will-change:transform;
+  transition:transform .12s ease-out}
+.expv.zooming img{transition:none}
 </style>
 </head>
 <body>
@@ -1073,6 +1098,7 @@ textarea.auto{resize:none;overflow-y:hidden}
       </div>
       <div id="view-skill-detail" class="subview hidden"></div>
       <div id="view-level-detail" class="subview hidden"></div>
+      <div id="view-ach" class="subview hidden"></div>
     </section>
 
     <!-- ============ 财富页 ============ -->
@@ -1089,7 +1115,7 @@ textarea.auto{resize:none;overflow-y:hidden}
 
     <!-- ============ 健康页（含职业） ============ -->
     <section class="page" id="page-health">
-      <div class="seg-bar">
+      <div class="seg-bar" id="healthSegBar">
         <button class="seg-btn active" id="seg-health" onclick="switchHealthTab('health')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>健康</button>
         <button class="seg-btn" id="seg-career" onclick="switchHealthTab('career')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>职业</button>
       </div>
@@ -1149,7 +1175,7 @@ textarea.auto{resize:none;overflow-y:hidden}
             <button class="dy-btn-ghost" id="dyReadClose">← 返回</button>
             <button class="dy-btn-ghost" id="dyReadPrev" title="更早一篇">‹</button>
             <button class="dy-btn-ghost" id="dyReadNext" title="更新一篇">›</button>
-            <button id="dyReadEdit">编辑</button>
+            <span class="dy-readpos" id="dyReadPos"></span>
           </div>
           <div class="dy-sheet-body">
             <div class="dy-readhead">
@@ -1161,7 +1187,7 @@ textarea.auto{resize:none;overflow-y:hidden}
           </div>
           <div class="dy-sheet-foot">
             <button class="dy-btn-danger" id="dyReadDelete">删除</button>
-            <span style="margin-left:auto" id="dyReadPos"></span>
+            <button id="dyReadEdit" style="margin-left:auto">编辑</button>
           </div>
         </div>
       </div>
@@ -1190,7 +1216,7 @@ textarea.auto{resize:none;overflow-y:hidden}
               </div>
               <p class="dy-note" style="margin-top:11px">
                 所有数据只存在这台设备（本地存储），不会上传到任何服务器。换设备或清理站点数据会丢记录，建议每周在<b>数据管理</b>里导出一次。<br>
-                体验里的原图不进备份，但上传时会同时存一份到相册 <b>图片 › 意</b> —— 换手机时相册跟着走，还原数据后照片会自动找回来。
+                体验里的原图太大，不进备份 —— 换手机时在<b>数据管理 › 体验原图包</b>里导出 .zip，发到新手机，<b>先还原数据、再导入原图</b>。
               </p>
               <p class="dy-note" id="dyStorageInfo" style="margin-top:5px"></p>
             </div>
@@ -1201,7 +1227,7 @@ textarea.auto{resize:none;overflow-y:hidden}
               <div class="dy-group-b">
                 <div class="dy-panel-row" style="display:block">
                   <div class="lab" style="margin-bottom:9px"><b>主题颜色</b><small>全应用生效</small></div>
-                  <div class="dy-seg" id="dyThemeSeg"><button data-t="blue">蓝色</button><button data-t="paper">暖黄</button><button data-t="dark">黑色</button><button data-t="ios">iOS</button></div>
+                  <div class="dy-seg" id="dyThemeSeg"><button data-t="blue">蓝色</button><button data-t="paper">暖黄</button><button data-t="dark">黑色</button></div>
                 </div>
                 <div class="dy-panel-row">
                   <div class="lab"><b>背景图片</b><small id="wallTip">未设置 · 使用主题底色</small></div>
@@ -1336,7 +1362,9 @@ textarea.auto{resize:none;overflow-y:hidden}
 <script>
 /* ============ 核心工具 & 全局状态 ============ */
 const LEVEL_NAMES = ['小白','入门','熟练','精通','大师'];
-const DEFAULT_LV_NEED = 10;   // 每级默认需打卡次数才升下一级（可在等级详情里改）
+const DEFAULT_LV_NEED = 10;   // 旧口径（打卡次数），只用于老数据迁移
+const DEFAULT_LV_MIN = 150;   // 每级默认需专注 150 分钟才能升下一级（可在等级详情里改）
+const LV_MIN_PER_CHECK = 30;  // 迁移口径：过去「打卡」一次按 30 分钟专注折算
 /* ---------- 技能身份色：色相=是谁，明度=练度（需在 loadState 之前定义） ---------- */
 const SKILL_TONES = [
   {h:211,s:85},{h:160,s:62},{h:265,s:60},{h:14,s:78},{h:43,s:85},{h:330,s:66},
@@ -1494,6 +1522,28 @@ function normalizeWealth(w){
     if(['month','quarter','year'].indexOf(f.cycle)<0) f.cycle='month';
     if(!f.settled || typeof f.settled!=='object') f.settled={};
   });
+  /* 资产收益口径升级：老数据是「逐笔增减」，现在记的是「当年累计」快照。
+     没有 cum 标记的收益记录按日期滚动累加，就地转成快照，历史数值不变、可重复执行。 */
+  out.assets.forEach(a=>{
+    if(!a || typeof a!=='object') return;
+    if(!Array.isArray(a.changes)) a.changes=[];
+    a.changes = a.changes.filter(c=>c && c.id);
+    const legacy = a.changes.some(c=> c.kind!=='principal' && !c.cum);
+    if(!legacy){
+      a.changes.forEach(c=>{ if(c.kind!=='principal') c.cum=1; });
+      return;
+    }
+    let run=0;
+    a.changes.slice().sort((x,y)=>{
+      const p=String(x.date||''), q=String(y.date||'');
+      return p<q?-1 : p>q?1 : (Number(x.at||0)-Number(y.at||0));
+    }).forEach(c=>{
+      if(c.kind==='principal') return;
+      run += Number(c.amount)||0;
+      c.amount = Math.round(run*100)/100;
+      c.cum = 1;
+    });
+  });
   /* 类别：三个默认类别永远在最前且不可被同名自定义顶掉，自定义排后面去重 */
   const cats = CAT_DEFAULTS.map(c=>({name:c.name, icon:c.icon}));
   (Array.isArray(out.cats)?out.cats:[]).forEach(c=>{
@@ -1559,6 +1609,7 @@ function loadState(){
     // 旧版 4 个必填字段（识别标志/核心任务/有效示例/无效示例）合并为单一 text 字段
     (merged.skills||[]).forEach(sk=>{
       if(typeof sk.checkins!=='number') sk.checkins=0;
+      normalizeSkillXp(sk);        // 升级条件从「打卡次数」改成「专注时长」
       if(sk.ck && typeof sk.ck==='object') sk.ck.log = normalizeFocusLog(sk.ck.log);
       (sk.levels||[]).forEach(lv=>{
         if(lv && lv.hint===undefined) lv.hint='';
@@ -2050,7 +2101,19 @@ function openModal(html){
   $('#modalSheet').innerHTML = '<div class="sheet-grip"></div>' + html;
   $('#modalRoot').classList.remove('hidden');
 }
+/* 体验 / 成就编辑弹窗的「草稿」：加进来的图先只挂在 window._expEdit 上，
+   保存才落库，取消就整批删掉。以前加完图直接写 ImgStore，取消一次就多一张
+   没有任何记录引用的原图（备份和原图包都不认它），越攒越多。 */
+function expDraftDiscard(){
+  const ed = window._expEdit;
+  if(!ed) return;
+  (ed._new||[]).forEach(function(sl){
+    ImgStore.del(sl); ImgStore.del(sl+'_t');
+  });
+  window._expEdit = null;
+}
 function closeModal(){
+  expDraftDiscard();     // 编辑弹窗里加了又没保存的图，别永远留在本机
   const mr=$('#modalRoot');
   if(mr){ mr.classList.add('hidden'); mr.classList.remove('over-diary'); }
 }
@@ -2144,7 +2207,12 @@ function resetSubViews(){
   $('#view-career-list').classList.remove('hidden');
   $('#view-career-edit').classList.add('hidden');
   $('#view-career-pays').classList.add('hidden');
+  /* 疾病详情会把「健康 / 职业」切换条收起来，退回列表时必须放出来
+     （不能只靠 renderHealthPage：职业页签下那个函数会提前返回） */
+  const sb=$('#healthSegBar'); if(sb) sb.classList.remove('hidden');
   careerEditPart = null;
+  /* 成就是技能详情下面的一层子页，退回时把上下文一起清掉 */
+  achSkId = null; achViewId = null;
   $('#backBtn').classList.add('hidden');
 }
 function showBackBtn(){ $('#backBtn').classList.remove('hidden'); }
@@ -2153,6 +2221,10 @@ function goBack(){
   if(currentPage==='yi'){ switchPage('skill'); return; }
   /* 体验详情：先退回时间轴，别一下跳回健康主页 */
   if(expViewId){ closeExpDetail(); return; }
+  /* 成就：详情 → 时间轴 → 技能详情，一层一层退 */
+  if(typeof achViewId!=='undefined' && achViewId){ closeAchDetail(); return; }
+  const achBox=$('#view-ach');
+  if(typeof achSkId!=='undefined' && achSkId && achBox && !achBox.classList.contains('hidden')){ closeAchPage(); return; }
   resetSubViews(); renderCurrentPage();
 }
 
@@ -2167,11 +2239,16 @@ function renderCurrentPage(){
 
 /* ============ 轻量图表引擎（Canvas，无外部依赖） ============ */
 function ctxOf(canvas){
+  /* 画布可能还没渲染出来（切页时序 / 子视图未挂载），此时直接给空上下文 */
+  if(!canvas) return {ctx:null,w:10,h:10};
   const dpr = window.devicePixelRatio || 1;
   const r = canvas.getBoundingClientRect();
   const w = Math.max(10, r.width), h = Math.max(10, r.height);
   canvas.width = w*dpr; canvas.height = h*dpr;
   const ctx = canvas.getContext('2d');
+  /* 极端情况下（画布未挂载 / 内核不给 2d 上下文）ctx 为 null，
+     直接返回让调用方跳过绘制，别在这里抛错把整页渲染带崩 */
+  if(!ctx) return {ctx:null,w,h};
   ctx.setTransform(dpr,0,0,dpr,0,0);
   return {ctx,w,h};
 }
@@ -2206,6 +2283,7 @@ function fmtTick(v, unit){
 /* 折线图: series = [{name,color,data:[number|null],dash?}], labels 与 data 等长 */
 function drawLineChart(canvas, series, labels){
   const {ctx,w,h} = ctxOf(canvas);
+  if(!ctx) return;
   ctx.clearRect(0,0,w,h);
   const n = labels.length;
 
@@ -2316,6 +2394,7 @@ function drawLineChart(canvas, series, labels){
 /* 环形图: segments = [{label,value,color}] */
 function drawDonut(canvas, segments, centerText){
   const {ctx,w,h} = ctxOf(canvas);
+  if(!ctx) return;
   ctx.clearRect(0,0,w,h);
   const total = segments.reduce((a,s)=>a+s.value,0);
   const cx=w/2, cy=h/2, R=Math.max(4,Math.min(w,h)/2-8), r=R*0.62;
@@ -2346,7 +2425,7 @@ function progressBar(pct, color){
 }
 /* ============ 技能页：动态技能树 ============ */
 function blankLevels(){
-  return Array.from({length:5}, ()=>({text:'',hint:'',tip:'',need:DEFAULT_LV_NEED}));
+  return Array.from({length:5}, ()=>({text:'',hint:'',tip:'',need:DEFAULT_LV_NEED,min:DEFAULT_LV_MIN}));
 }
 function lvFilled(lv){ return lv && lv.text; }
 
@@ -3253,9 +3332,16 @@ const Yi = (function(){
       + `<span class="yi-freq-top"><b>${p.name}</b><em>每 ${p.see}</em><i>${p.power}</i></span>`
       + `<span class="yi-freq-desc">${p.desc}</span></button>`).join('');
     const notifyBlocked = !isLocal() && rw.notify && RewardBridge.status().notify === false;
+    /* 铃铛：开=高亮，关=带斜杠，权限没给=琥珀色。只在这一页出现 */
+    const bellSvg = rw.notify
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.5a6 6 0 1 0-12 0c0 5.6-2 7-2 7h16s-2-1.4-2-7"/><path d="M10.3 20.2a2 2 0 0 0 3.4 0"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8.5a6 6 0 1 0-12 0c0 5.6-2 7-2 7h16s-2-1.4-2-7"/><path d="M10.3 20.2a2 2 0 0 0 3.4 0"/><path d="M4 4l16 16"/></svg>';
     box.innerHTML=`
       <div class="yi-head"><div class="yi-seal">意</div>
-        <div class="yi-ht"><b>意</b><span>把注意力花在你在意的事上</span></div></div>
+        <div class="yi-ht"><b>意</b><span>把注意力花在你在意的事上</span></div>
+        <button class="yi-bell${rw.notify?' on':''}${notifyBlocked?' warn':''}" onclick="Yi.toggleNotify()"
+          aria-label="在通知栏显示剩余时间" aria-pressed="${rw.notify?'true':'false'}"
+          title="${notifyBlocked?'系统还没给通知权限':'在通知栏显示剩余时间（点一下开关）'}">${bellSvg}</button></div>
 
       <div class="yi-card card">
         <div class="yi-lbl">剩余时间</div>
@@ -3308,14 +3394,7 @@ const Yi = (function(){
         ${showCustomDur?`<div class="row" style="gap:6px;align-items:center;margin-top:9px"><input id="yiCustomDur" type="number" min="1" max="180" inputmode="numeric" value="${cMin||s.durationMin||15}" style="width:76px;text-align:center;background:var(--card2);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:7px 6px;font-size:var(--fs-13);font-family:inherit"><span class="yi-hint" style="margin:0">分钟</span><button class="yi-btn" onclick="Yi.saveCustomDur()">用它</button><button class="yi-btn ghost" onclick="Yi.cancelCustomDur()">取消</button></div>`:''}
         <div class="yi-hint" style="margin-top:8px">${ratioOn()?'按比例模式不设上限，这一组只在「固定奖励」时生效。':'走满这一段就自动结算，不按停止会按设定的时长结束。'}</div>
 
-        <div class="yi-lbl" style="margin-top:16px">在通知栏显示剩余时间</div>
-        <div class="row" style="justify-content:space-between;align-items:center;gap:12px;margin-top:9px">
-          <div class="yi-hint" style="margin:0;flex:1;min-width:0">下拉通知栏就能看到还剩多少。它不占屏幕、不压别的应用，也不用无障碍覆盖层。</div>
-          <div class="yi-sw${rw.notify?' on':''}" role="switch" aria-checked="${rw.notify?'true':'false'}" tabindex="0"
-               onclick="Yi.toggleNotify()" onkeypress="if(event.key==='Enter')Yi.toggleNotify()"><i></i></div>
-        </div>
-        ${notifyBlocked ? `<div class="yi-warnrow"><span>系统还没给通知权限，通知栏里不会出现这条。</span><button onclick="RewardBridge.openNotifySettings()">去开启</button></div>` : ''}
-        <div class="yi-hint" style="margin-top:8px">只有分钟数变化时才刷新一次，不额外唤醒 CPU。</div>
+        ${notifyBlocked ? `<div class="yi-warnrow"><span>系统还没给通知权限，右上角那枚铃铛不会生效。</span><button onclick="RewardBridge.openNotifySettings()">去开启</button></div>` : ''}
 
         <div class="yi-lbl" style="margin-top:18px">守护频率<span class="yi-sub">越慢越省电</span></div>
         <div class="yi-freq">
@@ -3440,11 +3519,12 @@ const Yi = (function(){
     startTick();
     openFocus(); refresh(); return true;
   }
-  function showReward(gain){
+  function showReward(gain, note){
     const ov=document.getElementById('yiOverlay'); if(!ov) return;
     ov.classList.remove('hidden');
     ov.innerHTML=`<div class="yi-pop"><div class="mark">意</div><h2>这一程稳住了</h2>
       <div class="gain">剩余时间 +${gain} 分钟</div>
+      ${note?`<div class="line" style="color:var(--accent);font-weight:700">${esc(note)}</div>`:''}
       <div class="line">是你坐满这一段挣来的。<br>去用吧，下次还坐得进来。</div>
       <div class="btns"><button onclick="Yi.closeReward()">收下</button></div></div>`;
   }
@@ -3469,8 +3549,10 @@ const Yi = (function(){
     try{ if(typeof ckFocusAdd==='function') ckFocusAdd(focused, skId); }catch(e){}
     stopTick();
     closeOverlay(); refresh();
-    if(quiet) toast((mode==='ratio'?'上一段已结束':'上一段已走满')+' · 剩余时间 +'+gain+' 分钟');
-    else showReward(gain);
+    const lvl = window.__focusLvl; window.__focusLvl = null;
+    const note = lvl ? ('「'+lvl.name+'」升到 Lv.'+lvl.lv+' '+LEVEL_NAMES[lvl.lv-1]) : '';
+    if(quiet) toast((mode==='ratio'?'上一段已结束':'上一段已走满')+' · 剩余时间 +'+gain+' 分钟'+(note?(' · '+note):''));
+    else showReward(gain, note);
   }
   function skipFocus(){
     if(!isLocal()){ toast('这个按钮只在浏览器预览里有效'); return; }
@@ -3507,7 +3589,11 @@ const Yi = (function(){
     closeOverlay(); refresh();
     toast('这一段没算数，奖励也没发。随时可以重新开始');
   }
-  function closeReward(){ closeOverlay(); refresh(); }
+  function closeReward(){
+    closeOverlay(); refresh();
+    const id=window.__celPending; window.__celPending=null;
+    if(id){ const sk=findSkill(id); if(sk) celebrateMaster(sk); }
+  }
   /* 计时器只在有专注时开着：空闲时不再每秒唤醒一次，省电 */
   let tickTimer=0;
   function startTick(){ if(tickTimer) return; tickTimer=setInterval(tick,1000); }
@@ -3704,24 +3790,50 @@ const Yi = (function(){
       .catch(()=>false);
   }
   function jgyConflictTip(){ return '坚果云根目录不能直接放文件，请先在坚果云里新建文件夹 '+JGY_FOLDER+'（我的坚果云 → 新建文件夹），再点上传'; }
+  /* 卡片只留状态和三个按钮，账号密码收进「设置」弹窗 —— 和 R2 那张长一个样 */
   function jgyCardHTML(){
     const j=Object.assign({email:'',secret:'',lastUp:0,lastDown:0,backups:[]}, s.jgy||{});
     if(!Array.isArray(j.backups)) j.backups=[];
+    const ready = !!(j.email && j.secret);
+    const status = ready
+      ? ('已配置 · 账号 <b>'+esc(j.email)+'</b>' + (j.lastUp ? ' · 上次上传 '+esc(stamp(j.lastUp)) : ''))
+      : '未配置：点「设置」填坚果云账号与应用密码。';
     return `<div class="card" style="margin-bottom:10px">
       <h3 style="margin-bottom:6px">☁ 云同步 · 坚果云 WebDAV</h3>
       <div class="sub" style="margin-bottom:6px">全手动：点一次传一次，不自动同步。凭证只存本机，不写进云端文件。</div>
-      <div class="field"><label>坚果云账号（邮箱）</label><input type="text" value="${esc(j.email)}" placeholder="you@example.com" onchange="Yi.saveJgy('email',this.value)"></div>
-      <div class="field"><label>应用密码</label><input type="password" value="${esc(j.secret)}" placeholder="16 位应用密码" onchange="Yi.saveJgy('secret',this.value)"></div>
-      <div class="sub" style="margin-bottom:10px">坚果云网页版 → 账户信息 → 安全选项 → 添加应用密码，<b>不是登录密码</b>。真机上由原生 HTTP 直连，不受浏览器跨域限制。</div>
+      <div class="sub" id="jgyStatus" style="margin-bottom:10px">${status}</div>
       <div style="display:flex;gap:8px">
-        <button class="btn btn-primary" style="flex:1" onclick="Yi.syncUp()">上传</button>
-        <button class="btn btn-ghost" style="flex:1" onclick="Yi.syncDown()">下载 / 恢复</button>
+        <button class="btn btn-primary" style="flex:1;white-space:nowrap" onclick="Yi.syncUp()">上传</button>
+        <button class="btn btn-ghost" style="flex:1;white-space:nowrap" onclick="Yi.syncDown()">下载</button>
+        <button class="btn btn-ghost" style="white-space:nowrap" onclick="Yi.openJgySettings()">设置</button>
       </div>
       ${s.pendingDown?`<div class="yi-confirm">云端数据已读到本机，确认覆盖？会覆盖技能、财富（含短信自动记的账）、健康、职业、日记与「意」的设置。<div class="row" style="gap:8px;margin-top:9px"><button class="yi-btn" onclick="Yi.syncDownYes()">确认覆盖</button><button class="yi-btn ghost" onclick="Yi.syncDownNo()">取消</button></div></div>`:''}
       <div class="yi-sync"><b>上次上传：</b>${j.lastUp?stamp(j.lastUp):'还没有'}　<b>上次恢复：</b>${j.lastDown?stamp(j.lastDown):'还没有'}
         ${j.backups.length?`<div class="yi-backup">本机上传记录：<br>${j.backups.slice(0,4).map(b=>'· '+esc(b)+'<br>').join('')}</div>`:''}
       </div>
     </div>`;
+  }
+  function openJgySettings(){
+    const j=Object.assign({email:'',secret:''}, s.jgy||{});
+    if(typeof openModal==='function') openModal(`
+      <h2>坚果云同步设置</h2>
+      <p class="sub" style="margin:4px 0 10px">账号填坚果云登录邮箱；密码填<strong>应用密码</strong>（16 位），不是登录密码。两者都只存本机，不写进云端备份。</p>
+      <div class="field"><label>坚果云账号（邮箱）</label><input type="text" id="jgyEmail" value="${esc(j.email)}" placeholder="you@example.com"></div>
+      <div class="field"><label>应用密码</label><input type="password" id="jgySecret" value="${esc(j.secret)}" placeholder="16 位应用密码"></div>
+      <div class="sub" style="margin:-2px 0 10px">坚果云网页版 → 账户信息 → 安全选项 → 添加应用密码。</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn btn-primary" style="flex:1;white-space:nowrap" onclick="Yi.saveJgyForm()">保存</button>
+        <button class="btn btn-ghost" style="flex:1;white-space:nowrap" onclick="if(typeof openDataModal==='function')openDataModal();else closeModal()">返回</button>
+      </div>`);
+  }
+  function saveJgyForm(){
+    const e=(document.getElementById('jgyEmail')||{}).value||'';
+    const k=(document.getElementById('jgySecret')||{}).value||'';
+    s.jgy.email=String(e).trim(); s.jgy.secret=String(k).trim();
+    jgyDirReady=false; save();
+    if(typeof openDataModal==='function') openDataModal();
+    else if(typeof closeModal==='function') closeModal();
+    toast(s.jgy.email && s.jgy.secret ? '坚果云已保存' : '已清空坚果云账号');
   }
   function jgyTouch(){ if(typeof jgyRefreshCard==='function') jgyRefreshCard(); }
   function saveJgy(f,v){ s.jgy[f]=String(v||'').trim(); if(f==='email'||f==='secret') jgyDirReady=false; save(); }
@@ -3818,7 +3930,7 @@ const Yi = (function(){
     finishFocus,      /* 只给自检用：验证结算时确实把时长记到这一段所属的技能上 */
     addApp, delApp,
     setQuote, addQuote, delQuote, resetQuotes,
-    jgyCardHTML, saveJgy, syncUp, syncDown, syncDownNo, syncDownYes,
+    jgyCardHTML, saveJgy, openJgySettings, saveJgyForm, syncUp, syncDown, syncDownNo, syncDownYes,
     exportSettings, importSettings,
     focusing, quotes, ratioOn, ratioVal, ratioGain, ratioPreviewMin, rewardHint, focusHTML };
 })();
@@ -3921,15 +4033,6 @@ function openRewardSettings(){
         <div class="sub" style="font-size:var(--fs-11)">关掉后只统计时长，不做任何限制</div>
       </div>
       <input type="checkbox" ${st.enforce?'checked':''} onchange="RewardBridge.setEnforce(this.checked);renderRewardCard()"
-        style="width:20px;height:20px;accent-color:var(--accent);flex:none">
-    </div>
-
-    <div class="rw-row">
-      <div class="grow" style="min-width:0">
-        <b style="font-size:var(--fs-13)">通知栏显示剩余时间</b>
-        <div class="sub" style="font-size:var(--fs-11)">下拉通知栏就能看到还剩多少，不占屏幕</div>
-      </div>
-      <input type="checkbox" ${st.notify?'checked':''} onchange="RewardBridge.setNotify(this.checked);renderRewardCard();if(currentPage==='yi')renderYiPage()"
         style="width:20px;height:20px;accent-color:var(--accent);flex:none">
     </div>
 
@@ -4161,16 +4264,20 @@ function ckRecord(sk){
 /* ---- 按天记账：{ 'YYYY-MM-DD': 毫秒 }。只留最近 420 天，够看一年多的日/月分布。
    旧的 checkinStats.focusMs 只有一个总数，拆不到天，所以「今天 / 本月」只能从这一版开始记。 ---- */
 function normalizeFocusLog(o){
-  const out={};
+  const raw={};
   if(o && typeof o==='object'){
     Object.keys(o).forEach(k=>{
       if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
       const v=Math.round(Number(o[k]));
-      if(isFinite(v) && v>0) out[k]=v;
+      if(isFinite(v) && v>0) raw[k]=v;
     });
   }
-  const keys=Object.keys(out).sort();
-  if(keys.length>420) keys.slice(0, keys.length-420).forEach(k=>{ delete out[k]; });
+  /* 按日期重建，别依赖对象原有的插入顺序：明细页靠 keys[0] 判断「最早能翻到哪个月」，
+     导入来的账本顺序是乱的，不排序就会把最早的那个月挡住。 */
+  const keys=Object.keys(raw).sort();
+  const keep=keys.length>420 ? keys.slice(keys.length-420) : keys;
+  const out={};
+  keep.forEach(function(k){ out[k]=raw[k]; });
   return out;
 }
 function focusLogAdd(log, ms){
@@ -4190,6 +4297,16 @@ function ckFocusAdd(ms, skId){
   if(sk) st.log = focusLogAdd(st.log, m);
   state.focusLog = focusLogAdd(state.focusLog, m);
   save();
+  /* 升级看的是「专注了多少分钟」：这一段结算完就喂进当前等级的经验，
+     一次长专注可能连升两级；升到大师的留给奖励层关掉之后再放庆祝 */
+  if(sk){
+    const up = addFocusXp(sk, m);
+    if(up){
+      save();
+      window.__focusLvl = {id:sk.id, name:sk.name, lv:sk.level};
+      if(sk.level>=5) window.__celPending = sk.id;
+    }
+  }
 }
 function ckFmtFocus(ms){
   const min=Math.floor(Math.max(0, Number(ms)||0)/60000);
@@ -4213,9 +4330,25 @@ function ckStatHTML(sk, alone){
 /* ---------------- 专注时长明细（日 / 月） ---------------- */
 function ckSheetOpen(){ const ov=document.getElementById('ckOverlay'); return !!(ov && !ov.hidden); }
 function closeFocusStats(){ const ov=document.getElementById('ckOverlay'); if(ov) ov.hidden=true; }
+var ckSheetYM = null;        // 明细面板正在看的月份 'YYYY-MM'；null=本月
+var ckSheetSk = '';          // 明细面板当前技能 id（翻月时要知道重画谁）
+function ckMonthShift(d){
+  const now = new Date();
+  const base = ckSheetYM
+    ? new Date(+ckSheetYM.slice(0,4), +ckSheetYM.slice(5,7)-1, 1)
+    : new Date(now.getFullYear(), now.getMonth(), 1);
+  base.setMonth(base.getMonth()+d);
+  const cur = new Date(now.getFullYear(), now.getMonth(), 1);
+  if(base > cur) return;
+  ckSheetYM = base.getFullYear()+'-'+String(base.getMonth()+1).padStart(2,'0');
+  const b=document.getElementById('ckBody');
+  if(b) b.innerHTML = ckSheetHTML(ckSheetSk ? findSkill(ckSheetSk) : null);
+}
 function openFocusStats(skId){
   const ov=document.getElementById('ckOverlay'); if(!ov) return;
   const sk = skId ? findSkill(skId) : null;
+  ckSheetSk = sk ? String(sk.id) : '';
+  ckSheetYM = null;          // 每次打开先回到本月
   const t=document.getElementById('ckTitle');
   if(t) t.textContent = sk ? sk.name+' · 专注时长' : '专注时长';
   const b=document.getElementById('ckBody');
@@ -4233,39 +4366,55 @@ function ckHeatLvl(ms){
 }
 function ckSheetHTML(sk){
   const log = normalizeFocusLog(sk ? skCk(sk).log : state.focusLog);
-  const now = new Date(), y=now.getFullYear(), mo=now.getMonth();
+  const now = new Date();
   const pad2 = n=>String(n).padStart(2,'0');
-  const todayKey = y+'-'+pad2(mo+1)+'-'+pad2(now.getDate());
-  const ym = y+'-'+pad2(mo+1);
+  const curYM = now.getFullYear()+'-'+pad2(now.getMonth()+1);
+  const ym = ckSheetYM || curYM;
+  const y = +ym.slice(0,4), mo = +ym.slice(5,7)-1;
+  const isCur = (ym === curYM);
+  const todayKey = now.getFullYear()+'-'+pad2(now.getMonth()+1)+'-'+pad2(now.getDate());
   const total = sk ? (Number(skCk(sk).focusMs)||0) : ckSum().focusMs;
 
+  /* 当月看到今天为止，过去的月份看整月 */
+  const lastDay = isCur ? now.getDate() : new Date(y, mo+1, 0).getDate();
   let monthMs=0, daysWith=0;
-  for(let d=1; d<=now.getDate(); d++){
+  for(let d=1; d<=lastDay; d++){
     const v=log[ym+'-'+pad2(d)]||0;
     monthMs+=v; if(v>0) daysWith++;
   }
   const todayMs = log[todayKey]||0;
-  const avgMs = now.getDate() ? Math.round(monthMs/now.getDate()) : 0;
+  const avgMs = lastDay ? Math.round(monthMs/lastDay) : 0;
+  /* 最早能翻到哪个月：账本里最早那天，最多往回两年 */
+  const keys=Object.keys(log);
+  const earliest = keys.length ? keys[0] : '';
+  const minY = new Date(now.getFullYear(), now.getMonth()-23, 1);
+  const minYM = earliest && earliest.slice(0,7) < minY.getFullYear()+'-'+pad2(minY.getMonth()+1)
+    ? earliest.slice(0,7) : (minY.getFullYear()+'-'+pad2(minY.getMonth()+1));
 
-  /* 日历：周一起排，只画到今天，之后不画空格子（免得像个没填的表格） */
   const lead=(new Date(y,mo,1).getDay()+6)%7;
   let cells='';
   for(let i=0;i<lead;i++) cells+='<div class="ck-d b"></div>';
-  for(let d=1; d<=now.getDate(); d++){
+  for(let d=1; d<=lastDay; d++){
     const k=ym+'-'+pad2(d), v=log[k]||0, lv=ckHeatLvl(v);
     cells+=`<div class="ck-d${lv?' l'+lv:''}${k===todayKey?' today':''}" title="${k} · ${Math.round(v/60000)} 分钟">${d}</div>`;
   }
   const hd=['一','二','三','四','五','六','日'].map(x=>`<div class="ck-hd">${x}</div>`).join('');
-  const note = !Object.keys(log).length
+  const note = !keys.length
     ? '以前的时长只存了总数，拆不到哪天。从今天起，每练完一段就记一次。'
     : '每天练完记一次；中途中断、没坐满的那段不算。';
 
-  return `<div class="ck-two">
-      <div><b>${ckFmtFocus(todayMs)}</b><span>今天</span></div>
-      <div><b>${ckFmtFocus(monthMs)}</b><span>本月</span></div>
-      <div><b>${ckFmtFocus(avgMs)}</b><span>本月日均</span></div>
+  return `<div class="ck-mnav">
+      <button type="button" onclick="ckMonthShift(-1)" ${ym<=minYM?'disabled':''} aria-label="上个月">‹</button>
+      <b>${y} 年 ${mo+1} 月</b>
+      <button type="button" onclick="ckMonthShift(1)" ${isCur?'disabled':''} aria-label="下个月">›</button>
     </div>
-    <div class="ck-sec"><b>${mo+1} 月</b><small>${daysWith?daysWith+' 天有专注':'还没有记录'}</small></div>
+    <div class="ck-two">
+      <div><b>${ckFmtFocus(monthMs)}</b><span>当月专注</span></div>
+      <div><b>${ckFmtFocus(avgMs)}</b><span>当月日均</span></div>
+      <div><b>${daysWith}<i>天</i></b><span>有专注</span></div>
+    </div>
+    ${isCur?`<div class="sub" style="margin-top:8px;text-align:center;font-size:var(--fs-11)">今天 ${ckFmtFocus(todayMs)}</div>`:''}
+    <div class="ck-sec"><b>${mo+1} 月</b><small>${daysWith?daysWith+' 天有专注':'这个月还没记录'}</small></div>
     <div class="ck-heat">${hd}${cells}</div>
     <div class="ck-note">累计 ${ckFmtFocus(total)} · ${note}</div>`;
 }
@@ -4274,13 +4423,72 @@ document.addEventListener('keydown', function(e){
   if((e.key==='Escape' || e.keyCode===27) && ckSheetOpen()){ closeFocusStats(); }
 });
 
-/* ---- 修炼打卡 · 经验：checkins 是当前等级已打卡数，lv.need 是升到下一级所需次数；满 need 自动升级 ---- */
-function lvNeed(sk){ const lv=sk.levels[clamp(sk.level,1,5)-1]; return Math.max(1, num(lv&&lv.need)||DEFAULT_LV_NEED); }
+/* ---- 修炼打卡 · 经验：xpMs 是当前等级累计专注毫秒，lv.min 是升到下一级所需分钟；满 min 自动升级 ---- */
+/* 老数据迁移：以前按「打卡次数」记（sk.checkins / lv.need），折成专注时长，
+   一次打卡按 30 分钟算，这样历史进度不会一夜清零。 */
+function normalizeSkillXp(sk){
+  if(!sk) return sk;
+  /* 等级和 5 层档案先补齐：老备份/外部导入可能缺一层，
+     renderLevelDetail 直接读 levels[lv-1]，缺了会整页白掉 */
+  sk.level = clamp(Math.round(num(sk.level))||1, 1, 5);
+  if(!Array.isArray(sk.levels)) sk.levels = [];
+  while(sk.levels.length < 5) sk.levels.push({text:'',hint:'',tip:'',need:DEFAULT_LV_NEED,min:DEFAULT_LV_MIN});
+  if(typeof sk.xpMs!=='number' || !isFinite(sk.xpMs)){
+    sk.xpMs = Math.round(Math.max(0, num(sk.checkins)) * LV_MIN_PER_CHECK * 60000);
+  }
+  (sk.levels||[]).forEach(lv=>{
+    if(!lv) return;
+    if(typeof lv.min!=='number' || !isFinite(lv.min) || lv.min<1){
+      const oldN = Math.max(1, num(lv.need) || DEFAULT_LV_NEED);
+      lv.min = clamp(Math.round(oldN*LV_MIN_PER_CHECK), 10, 3000);
+    }
+  });
+  return sk;
+}
+function lvMin(sk){ const lv=sk.levels[clamp(sk.level,1,5)-1]; return Math.max(1, Math.round(num(lv&&lv.min)||DEFAULT_LV_MIN)); }
+function lvNeed(sk){ return lvMin(sk); }          // 老名字留个壳，别让别处的调用炸掉
 function xpInfo(sk){
   const max = sk.level>=5;
-  const need = lvNeed(sk);
-  const c = clamp(num(sk.checkins),0,need);
-  return { max, need, checkins:c, pct: max?100:Math.round(c/need*100) };
+  const needMin = lvMin(sk);
+  const got = Math.max(0, Math.round(num(sk.xpMs)/60000));
+  return { max, needMin, got: Math.min(got, needMin), pct: max?100:clamp(Math.round(got/needMin*100),0,100) };
+}
+/* 五个修炼阶段各一份进度条颜色：1 绿 · 2 蓝 · 3 紫 · 4 红 · 5 金。
+   颜色走主题变量（暗色/纸色会各自调暗调亮），所以这里只给变量名不给色值。 */
+const LV_BAR = [
+  ['var(--green)',  'rgb(var(--ok-rgb)/.55)',     'var(--ok-rgb)'],
+  ['var(--blue)',   'rgb(var(--info-rgb)/.55)',   'var(--info-rgb)'],
+  ['var(--purple)', 'rgb(var(--violet-rgb)/.55)', 'var(--violet-rgb)'],
+  ['var(--red)',    'rgb(var(--danger-rgb)/.55)', 'var(--danger-rgb)'],
+  ['var(--gold)',   'rgb(var(--gold-rgb)/.55)',   'var(--gold-rgb)']
+];
+/* 阶段 = 技能当前等级，满 5 级就是金。返回可直接塞进 style 的一串变量
+   （--barRgb 给等级徽章的底/描边用，rgb(var(--x-rgb)/α) 的形式） */
+function lvBarVars(sk){
+  const p = LV_BAR[clamp(num(sk && sk.level)||1, 1, 5) - 1];
+  return '--bar:' + p[0] + ';--barGlow:' + p[1] + ';--barRgb:' + p[2];
+}
+/* 分钟数的口语写法：90 分钟就说「1 小时 30 分」，别让「300 分钟」这种数读起来绕 */
+function fmtMinCN(n){
+  const m = Math.max(0, Math.round(num(n)));
+  if(m < 60) return m + '分';
+  const h = Math.floor(m/60), r = m%60;
+  return r ? (h + '小时' + r + '分') : (h + '小时');
+}
+/* 专注结算时喂经验：够阈值就连升（一次长专注可能跨两级），返回是否有升级 */
+function addFocusXp(sk, ms){
+  if(!sk || sk.level>=5) return 0;
+  sk.xpMs = Math.max(0, num(sk.xpMs)) + Math.max(0, Number(ms)||0);
+  let up = 0, guard = 0;
+  while(sk.level<5 && guard++<10){
+    const needMin = lvMin(sk);
+    if(sk.xpMs < needMin*60000) break;
+    sk.xpMs -= needMin*60000;
+    sk.level = clamp(sk.level+1,1,5);
+    up++;
+  }
+  if(sk.level>=5) sk.xpMs = 0;
+  return up;
 }
 function checkin(id){
   const sk = findSkill(id); if(!sk) return;
@@ -4290,38 +4498,27 @@ function checkin(id){
     Yi.openFocus();
     return;
   }
-  const need = lvNeed(sk);
-  sk.checkins = num(sk.checkins)+1;
+  sk.checkins = num(sk.checkins)+1;   // 只用来数「打卡过几次」，升级靠专注时长（见 addFocusXp）
   ckRecord(sk);               // 打卡总账按技能分记：累计次数 +1、记录今天
   touchSkill(sk);
-  let leveled = false;
-  if(sk.checkins>=need){
-    sk.checkins = 0;
-    sk.level = clamp(sk.level+1,1,5);
-    leveled = true;
-  }
   save();
   if(navigator.vibrate){ try{ navigator.vibrate([16,40,16]); }catch(_){} }
   renderRewardCard();
   renderSkillPage();
   if(editing && editing.skillId===id) renderLevelDetail();
   /* 提示只鼓励进入状态，不再显示「经验 3/5」，也不再写「娱乐额度 +30 分钟」。 */
-  if(leveled){
-    if(sk.level===5) celebrateMaster(sk);
-    else toast('成就达成：'+sk.name+' → '+LEVEL_NAMES[sk.level-1]);
-  }else{
-    toast('静下心来，先坐满这一段时间');
-  }
+  toast('静下心来，先坐满这一段时间');
   /* 奖励不在此刻发：开一段专注，走完由 Yi.finishFocus() 才入账。 */
   Yi.startFocus(id, sk.name);
   Yi.refresh();
 }
 function xpBarHTML(sk, big){
   const x = xpInfo(sk);
-  if(x.max) return `<div class="xp-row"><span class="xp-track${big?' xp-big':''}"><span class="xp-fill xp-full" style="width:100%"></span></span><span class="xp-max">MAX · 大师</span></div>`;
-  const fill = `<span class="xp-fill${x.checkins>=x.need?' xp-full':''}" style="width:${x.pct}%"></span>`;
-  if(!big) return `<div class="xp-row"><span class="xp-track">${fill}</span><button class="xp-btn xp-btn-sm" onclick="event.stopPropagation();checkin('${sk.id}')">打卡</button></div>`;
-  return `<div class="xp-row"><span class="xp-track xp-big">${fill}</span><span class="xp-num">打卡 ${x.checkins}/${x.need}</span><button class="xp-btn" onclick="event.stopPropagation();checkin('${sk.id}')">＋ 打卡</button></div>`;
+  const vs = lvBarVars(sk);      // 阶段色：1 绿 / 2 蓝 / 3 紫 / 4 红 / 5 金
+  if(x.max) return `<div class="xp-row" style="${vs}"><span class="xp-track${big?' xp-big':''}"><span class="xp-fill xp-full" style="width:100%"></span></span><span class="xp-max">MAX · 大师</span></div>`;
+  const fill = `<span class="xp-fill${x.got>=x.needMin?' xp-full':''}" style="width:${x.pct}%"></span>`;
+  if(!big) return `<div class="xp-row" style="${vs}"><span class="xp-track">${fill}</span><button class="xp-btn xp-btn-sm" onclick="event.stopPropagation();checkin('${sk.id}')">打卡</button></div>`;
+  return `<div class="xp-row" style="${vs}"><span class="xp-track xp-big">${fill}</span><span class="xp-num">专注 ${fmtMinCN(x.got)} / ${fmtMinCN(x.needMin)}</span><button class="xp-btn" onclick="event.stopPropagation();checkin('${sk.id}')">＋ 打卡</button></div>`;
 }
 
 /* ============ 悟道树（技能详情内「悟道树」小标签 · 每技能各一棵 · 深蓝夜空金色发光树） ============ */
@@ -4474,6 +4671,7 @@ function openInsightEdit(id){
     <div class="field"><label class="req">感悟名字</label><input type="text" id="inTitle" value="${esc(it.title)}"></div>
     <div class="field"><label class="req">感悟内容</label>${Rte.html('inBody', it.content, '写下你悟到了什么、为什么……','')}</div>
     <button class="btn btn-primary" onclick="saveInsight('${id}')">保存</button>
+    <button class="btn btn-ghost" style="margin-top:8px;color:var(--red)" onclick="deleteInsight('${id}')">删除这颗果实</button>
     <button class="btn btn-ghost" style="margin-top:8px" onclick="closeModal()">取消</button>`);
 
 }
@@ -4493,15 +4691,15 @@ function saveInsight(id, skillId){
 function openInsight(id){
   const it = state.insights.find(x=>x.id===id); if(!it) return;
   const sk = findSkill(it.skillId);
+  /* 正文放大到 15px、行距拉到 1.95：这颗果实是拿来读的，不是拿来看的。
+     底部不再给「关闭」——手机侧滑/返回键就能收（__androidBack 会先关弹层）。 */
   openModal(`
     <h2>${ic('sprout',18)} ${esc(it.title)}</h2>
     <div class="sub" style="margin-bottom:10px">${esc(sk?sk.name:'')} · ${esc(it.date||'')}</div>
-    <div class="lv-read" style="cursor:default">${it.content?rich(it.content):'<span class="lv-read-empty">（这颗果实还没有内容）</span>'}</div>
-    <div class="row" style="gap:8px;margin-top:14px">
-      <button class="btn btn-ghost" style="flex:1" onclick="openInsightEdit('${it.id}')">编辑</button>
-      <button class="btn btn-danger" style="flex:1" onclick="deleteInsight('${it.id}')">删除</button>
-    </div>
-    <button class="btn btn-ghost" style="margin-top:8px" onclick="closeModal()">关闭</button>`);
+    <div class="lv-read" style="cursor:default;font-size:var(--fs-15);line-height:1.95">${it.content?rich(it.content):'<span class="lv-read-empty">（这颗果实还没有内容）</span>'}</div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn btn-sm btn-ghost" style="margin-left:auto" onclick="openInsightEdit('${it.id}')">编辑</button>
+    </div>`);
 }
 function deleteInsight(id){
   state.insights = state.insights.filter(x=>x.id!==id);
@@ -4569,10 +4767,13 @@ function renderSkillPage(){
             <div class="sk-body">
               <div class="sk-title">
                 <b class="sk-name">${esc(sk.name)}</b>
-                <span class="sk-lv${master?' is-max':''}">Lv.${sk.level} · ${LEVEL_NAMES[sk.level-1]}</span>
+                <span class="sk-lv${master?' is-max':''}" style="${lvBarVars(sk)}">Lv.${sk.level} · ${LEVEL_NAMES[sk.level-1]}</span>
               </div>
               <div class="sk-hint">${hint}</div>
-              ${(locked||x.max)?'':`<div class="sk-meta">打卡 ${x.checkins} / ${x.need}</div>`}
+              ${locked?'':(x.max
+                /* 满级也留一条满格金条：不然「第五阶段是金色」在列表里根本看不到 */
+                ? `<div class="sk-meta" style="${lvBarVars(sk)}">专注已满<span class="sk-xp"><i class="full" style="width:100%"></i></span></div>`
+                : `<div class="sk-meta" style="${lvBarVars(sk)}">专注 ${fmtMinCN(x.got)} / ${fmtMinCN(x.needMin)}<span class="sk-xp"><i${x.pct>=100?' class="full"':''} style="width:${clamp(x.pct,0,100)}%"></i></span></div>`)}
             </div>
             ${locked?'':(x.max?`<span class="sk-max">MAX</span>`:`<button class="sk-check" onclick="event.stopPropagation();checkin('${sk.id}')">打卡</button>`)}
           </div>
@@ -4623,8 +4824,18 @@ function deleteSkill(id){
     <button class="btn btn-ghost" style="margin-top:8px" onclick="closeModal()">取消</button>`);
 }
 function confirmDeleteSkill(id){
+  const sk = findSkill(id);
+  /* 技能一删，名下的成就照片和悟道记录再没有任何入口引用，
+     不跟着清就会永久占着 ImgStore / 备份（界面上看不到，原图包里也不会带上）。 */
+  if(sk){
+    (sk.achv||[]).forEach(function(a){
+      (a.photos||[]).forEach(function(sl){ ImgStore.del(sl); ImgStore.del(sl+'_t'); });
+    });
+  }
+  state.insights = (state.insights||[]).filter(function(x){ return x.skillId!==id; });
   state.skills = state.skills.filter(s=>s.id!==id);
-  state.career.target.skills = state.career.target.skills.filter(s=>s.skillId!==id);
+  state.career.target.skills = (state.career.target.skills||[]).filter(s=>s.skillId!==id);
+  if(editing && editing.skillId===id) editing = null;
   save(); closeModal(); goBack(); toast('技能已删除');
 }
 
@@ -4675,12 +4886,26 @@ function renderLevelDetail(){
     $('#view-level-detail').innerHTML = tabBar + treeView(sk);
     return;
   }
+  const achv = sk.achv || [];
+  /* 成就是整页的，这里只留一张入口卡（和健康页的「体验」入口同一种卡） */
+  const achNowY = new Date().getFullYear();
+  const achY = achv.filter(a=>achYearOf(a)===achNowY).length;
+  const achCv = (achv.find(a=>a.cover)||{}).cover || '';
+  const achCard = `<div class="card exp-entry" onclick="openAchPage('${sk.id}')">
+      <div class="thumb">${achCv?'<img src="'+achCv+'" alt="">':ic('star',24)}</div>
+      <div class="grow"><h3>成就</h3><div class="exp-nums">
+        <div><b>${achY}</b><span>今年</span></div>
+        ${achv.length?`<div><b>${achv.length}</b><span>累计</span></div>`:''}
+      </div></div>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;color:var(--ink-2);opacity:.6"><path d="m9 6 6 6-6 6"/></svg>
+    </div>`;
   $('#view-level-detail').innerHTML = tabBar + `
     <div class="card">
       <h3>修炼打卡 · 经验</h3>
       ${xpBarHTML(sk,true)}
       ${ckStatHTML(sk)}
     </div>
+    ${achCard}
 
     <div class="card lv-file">
       <h3 style="margin:2px 0 0"><span class="sk-badge" style="width:26px;height:26px;border-radius:8px;font-size:var(--fs-12);margin-right:0;background:${skillColor(sk,editing.lv)};color:${skillInk(editing.lv)}">${esc(skillInitial(sk.name))}</span>${esc(sk.name)} · Lv.${editing.lv}「${LEVEL_NAMES[editing.lv-1]}」</h3>
@@ -4706,14 +4931,16 @@ function renderLevelDetail(){
         ${LEVEL_NAMES.map((n,i)=>`<span class="sub" style="flex:1;text-align:center;font-size:var(--fs-11);${i+1===editing.lv?'color:var(--accent);font-weight:700':''}">${n}</span>`).join('')}
       </div>
       ${editing.lv>=5
-        ? `<div class="sub" style="margin-top:8px">已是最高等级 · 无需再设打卡次数</div>`
+        ? `<div class="sub" style="margin-top:8px">已是最高等级 · 无需再设升级时长</div>`
         : `<div class="lv-need-row">
-            <span>升到下一级需打卡</span>
-            <input type="number" min="1" max="999" inputmode="numeric" value="${lvNeed(sk)}" onchange="setLvNeed(this.value)">
-            <span>次</span>
-          </div>`}
+            <span>升到下一级需专注</span>
+            <input type="number" min="1" max="9999" inputmode="numeric" value="${lvMin(sk)}" onchange="setLvNeed(this.value)">
+            <span>分钟</span>
+          </div>
+          <div class="sub" style="margin-top:6px;font-size:var(--fs-11)">按专注结算的时长累计，打卡次数不再决定升级</div>`}
     </div>
     <div class="lv-danger-zone"><button class="lv-del" onclick="deleteSkill('${sk.id}')">删除这个技能</button></div>`;
+  expHydrate($('#view-level-detail'));
   /* contenteditable 自己会撑高，不需要再算高度 */
 }
 function toggleSkillTipEdit(){
@@ -4763,9 +4990,8 @@ function saveLvRich(key, el){
 }
 function setLvNeed(val){
   const sk = findSkill(editing.skillId);
-  const n = clamp(Math.round(num(val)),1,999);
-  sk.levels[clamp(sk.level,1,5)-1].need = n;
-  if(num(sk.checkins)>=n) sk.checkins = n-1<0?0:n-1; // 门槛调低时不让进度溢出
+  const n = clamp(Math.round(num(val)),1,9999);
+  sk.levels[clamp(sk.level,1,5)-1].min = n;
   touchSkill(sk); save(); renderSkillPage(); renderLevelDetail();
 }
 /* ---- 大师庆祝层（仅 Lv.5 触发；Lv.2~4 沿用轻提示） ---- */
@@ -4799,13 +5025,13 @@ function onLvSlider(val){
   const justMastered = nv > sk.level;
   if(nv > old && justMastered){
     sk.level = nv;
-    sk.checkins = 0;
+    sk.checkins = 0; sk.xpMs = 0;
     save();
     if(nv === 5) celebrateMaster(sk);
     else toast('成就达成：'+sk.name+' → '+LEVEL_NAMES[nv-1]);
   }else if(nv !== sk.level && nv <= sk.level){
     // 用户直接把滑块当作“修改当前等级”
-    sk.level = nv; sk.checkins = 0; save();
+    sk.level = nv; sk.checkins = 0; sk.xpMs = 0; save();
   }
   renderLevelDetail();
 }
@@ -4985,7 +5211,7 @@ function openItemDetail(id){
           <div class="row" style="padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer" title="点击修改这笔额外花销" onclick="openExtraModal('${id}','${x.id}')">
             <span class="sub money">${x.date.slice(5)}</span>
             <span class="grow" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.note||'额外花销')}</span>
-            <b class="money" style="color:var(--red)">−${money(x.amount)}</b>
+            <b class="money" style="color:var(--down)">−${money(x.amount)}</b>
             <button class="btn btn-sm btn-ghost" style="margin-left:8px" title="删除" onclick="event.stopPropagation();delExtra('${id}','${x.id}')">${ic('x',14)}</button>
           </div>`).join('')}
         </div>
@@ -4996,7 +5222,7 @@ function openItemDetail(id){
       <h3>${ic('trending-down',15)} 历史日均成本 vs 使用频率</h3>
       ${recs.length ? `<canvas class="chart" id="itemChart"></canvas>
         <div class="chart-legend">
-          <span><b style="background:#ef4444"></b>实际日均成本(¥，越低越好)</span>
+          <span><b style="background:var(--down)"></b>实际日均成本(¥，越低越好)</span>
           <span><b style="background:#2563eb"></b>每日使用次数</span>
         </div>` : `<div class="empty">暂无使用记录<br><span class="sub">先在下方记录“大概每日使用次数”</span></div>`}
     </div>
@@ -5005,7 +5231,7 @@ function openItemDetail(id){
       ${recs.length ? recs.map(r=>`
         <div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)">
           <span class="sub money">${r.date.slice(5)}</span>
-          <span style="margin-left:auto"><b>${r.count}</b> 次/天 · 实际日均 <b class="money" style="color:var(--red)">${money(it.price/Math.max(1,daysBetween(it.buyDate,r.date))/Math.max(1,r.count))}</b>/次</span>
+          <span style="margin-left:auto"><b>${r.count}</b> 次/天 · 实际日均 <b class="money" style="color:var(--down)">${money(it.price/Math.max(1,daysBetween(it.buyDate,r.date))/Math.max(1,r.count))}</b>/次</span>
           <button class="btn btn-sm btn-ghost" style="margin-left:8px" onclick="delUsage('${id}','${r.date}')">${ic('x',14)}</button>
         </div>`).join('') : '<div class="sub">还没有记录</div>'}
       <button class="btn btn-primary" style="margin-top:10px" onclick="openUsageModal('${id}')">+ 记录使用次数</button>
@@ -5020,7 +5246,7 @@ function openItemDetail(id){
         freqData.push(r.count);
       });
       drawLineChart($('#itemChart'), [
-        {name:'日均成本',color:'danger',data:costData},
+        {name:'日均成本',color:'ok',data:costData},
         {name:'使用次数',color:'accent',data:freqData}
       ], labels);
     });
@@ -5186,9 +5412,9 @@ function renderCashView(){
       <div class="row">
         <div class="grow">
           <div class="sub">${isCurrent?'本月':'该月'}结余（收入 − 全部支出）</div>
-          <div class="big-num" style="color:${free>=0?'var(--green)':'var(--red)'}">${money(free)}</div>
+          <div class="big-num" style="color:${free>=0?'var(--up)':'var(--down)'}">${money(free)}</div>
         </div>
-        <span style="color:${free>=0?'var(--green)':'var(--red)'}">${ic(free>=0?'shield':'alert',30)}</span>
+        <span style="color:${free>=0?'var(--up)':'var(--down)'}">${ic(free>=0?'shield':'alert',30)}</span>
       </div>
       <div class="sub" style="margin-top:8px">
         ${free>=0 ? `按当前日均开销 ${money(dailyOut)} 算，结余可撑 <b style="color:var(--accent)">${surviveDays}${surviveDays==='∞'?'':' 天'}</b>`
@@ -5196,9 +5422,9 @@ function renderCashView(){
       </div>
       <div class="divider"></div>
       <div class="row sub money">
-        <span>收入 <b style="color:var(--green)">${money(totalIn)}</b></span>
-        <span style="margin-left:auto">开销 <b style="color:var(--red)">${money(totalOut)}</b></span>
-        <span style="margin-left:auto">结余 <b style="color:${totalIn-totalOut>=0?'var(--green)':'var(--red)'}">${money(totalIn-totalOut)}</b></span>
+        <span>收入 <b style="color:var(--up)">${money(totalIn)}</b></span>
+        <span style="margin-left:auto">开销 <b style="color:var(--down)">${money(totalOut)}</b></span>
+        <span style="margin-left:auto">结余 <b style="color:${totalIn-totalOut>=0?'var(--up)':'var(--down)'}">${money(totalIn-totalOut)}</b></span>
       </div>
     </div>
     </div>
@@ -5214,7 +5440,7 @@ function renderCashView(){
               : payNow.src==='carry' ? `${isCurrent?'本月':'该月'}未记录 · 按 ${payNow.from.replace('-',' 年 ')} 月记录推算`
               : payNow.src==='expect' ? ((state.career.current.pays||[]).length?'该月早于最早记录 · 按职业页预期值计入':'尚无发薪记录 · 按职业页预期值计入') : ''
             }</div></div>
-            <b class="money" style="color:var(--green)">+${money(careerInc)}</b>
+            <b class="money" style="color:var(--up)">+${money(careerInc)}</b>
           </div>` : '')
         + ((incs.length||exps.length) ? [...incs.map(i=>({t:'in',...i})),...exps.map(e=>({t:'out',...e}))]
           .sort((a,b)=>a.date<b.date?1:-1)
@@ -5234,7 +5460,7 @@ function renderCashView(){
             <span class="dot ${r.t==='in'?'dot-in':'dot-out'}"></span>
             <div class="grow" style="min-width:0"><b>${title}${pill}</b>
               <div class="sub money" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(meta.join(' · '))}</div></div>
-            <b class="money" style="color:${r.t==='in'?'var(--green)':(off?'var(--sub)':'var(--red)')}">${r.t==='in'?'+':'−'}${money(r.amount)}</b>
+            <b class="money" style="color:${r.t==='in'?'var(--up)':(off?'var(--sub)':'var(--down)')}">${r.t==='in'?'+':'−'}${money(r.amount)}</b>
             <button class="btn btn-sm btn-ghost" onclick="event.stopPropagation();delRecord('${r.t}','${r.id}')">${ic('x',14)}</button>
           </div>`;}).join('')
         : '<div class="sub" style="padding:8px 0">该月暂无流水记录</div>'
@@ -5256,7 +5482,7 @@ function renderCashView(){
           <div class="row" style="padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer" title="点击修改这笔固定开销" onclick="openFixedModal('${f.id}')">
             <span class="tag ${catTagOf(normCat(f.category))}">${normCat(f.category)}</span>
             <div class="grow" style="margin-left:6px;min-width:0"><b>${esc(f.name)}</b><div class="sub">${stateTxt}</div></div>
-            <b class="money" style="color:${settled?'var(--sub)':(due?'var(--red)':'var(--sub)')}">${due?'−'+money(f.amount):'—'}</b>
+            <b class="money" style="color:${settled?'var(--sub)':(due?'var(--down)':'var(--sub)')}">${due?'−'+money(f.amount):'—'}</b>
             <button class="btn btn-sm btn-ghost" style="margin-left:8px" title="删除" onclick="event.stopPropagation();delFixed('${f.id}')">${ic('x',14)}</button>
           </div>`;}).join('') : '<div class="sub" style="padding:6px 0">房租、订阅这类周期性支出，点右下角「＋」添加，按周期自动计入。</div>'}
       </div>
@@ -5277,7 +5503,7 @@ function renderCashView(){
                  + monthTotalFixed(key);
       balance.push(inM-outM);
     }
-    drawLineChart($('#cashLine'), [{name:'结余',color:'ok',data:balance}], labels);
+    drawLineChart($('#cashLine'), [{name:'结余',color:'accent',data:balance}], labels);
   });
 }
 /* ---- 现金流：切换查看月份（只能往前翻，不能进未来月） ---- */
@@ -5650,16 +5876,16 @@ function openCashAnnual(y){
     <div class="card" style="border-color:var(--acc-35)">
       <div class="row">
         <div class="grow"><div class="sub">${year} 年结余（收入 − 开销）</div>
-          <div class="big-num" style="color:${bal>=0?'var(--green)':'var(--red)'}">${bal>=0?'+':''}${money(bal)}</div></div>
-        <span style="color:${bal>=0?'var(--green)':'var(--red)'}">${ic(bal>=0?'shield':'alert',30)}</span>
+          <div class="big-num" style="color:${bal>=0?'var(--up)':'var(--down)'}">${bal>=0?'+':''}${money(bal)}</div></div>
+        <span style="color:${bal>=0?'var(--up)':'var(--down)'}">${ic(bal>=0?'shield':'alert',30)}</span>
       </div>
       <div class="divider"></div>
       <div class="row sub money">
-        <span>总收入 <b style="color:var(--green)">${money(totalIn)}</b></span>
-        <span style="margin-left:auto">总支出 <b style="color:var(--red)">${money(totalOut)}</b></span>
+        <span>总收入 <b style="color:var(--up)">${money(totalIn)}</b></span>
+        <span style="margin-left:auto">总支出 <b style="color:var(--down)">${money(totalOut)}</b></span>
       </div>
       <div class="row sub money" style="margin-top:6px">
-        <span>月均结余 <b style="color:${avgBal>=0?'var(--green)':'var(--red)'}">${money(avgBal)}</b></span>
+        <span>月均结余 <b style="color:${avgBal>=0?'var(--up)':'var(--down)'}">${money(avgBal)}</b></span>
         <span style="margin-left:auto">储蓄率 <b style="color:var(--accent)">${totalIn>0?saveRate.toFixed(1)+'%':'—'}</b></span>
       </div>
       <div class="sub" style="margin-top:8px">统计 ${monthsWithData} 个月${wageDesc}</div>
@@ -5675,21 +5901,21 @@ function openCashAnnual(y){
       <h3>${ic('trending-up',15)} 全年收入 / 支出</h3>
       <canvas class="chart" id="annualLine" style="height:170px"></canvas>
       <div class="chart-legend">
-        <span><b style="background:#10b981"></b>收入</span>
-        <span><b style="background:#dc2626"></b>支出</span>
+        <span><b style="background:var(--up)"></b>收入</span>
+        <span><b style="background:var(--down)"></b>支出</span>
       </div>
       <div class="divider"></div>
       <div class="row sub" style="flex-wrap:wrap;gap:6px">
-        ${labels.map((l,i)=>`<span style="min-width:52px">${l} <b class="money" style="color:${balData[i]>0?'var(--green)':(balData[i]<0?'var(--red)':'var(--sub)')}">${balData[i]>0?'+':''}${Math.round(balData[i])}</b></span>`).join('')}
+        ${labels.map((l,i)=>`<span style="min-width:52px">${l} <b class="money" style="color:${balData[i]>0?'var(--up)':(balData[i]<0?'var(--down)':'var(--sub)')}">${balData[i]>0?'+':''}${Math.round(balData[i])}</b></span>`).join('')}
       </div>
-      ${best?`<div class="sub" style="margin-top:8px">最佳月份 <b style="color:${best.v>=0?'var(--green)':'var(--red)'}">${best.m}月 ${best.v>=0?'+':''}${Math.round(best.v)}</b> · 最紧月份 <b style="color:var(--red)">${worst.m}月 ${worst.v>=0?'+':''}${Math.round(worst.v)}</b></div>`:'<div class="sub" style="margin-top:8px">该年度暂无流水记录</div>'}
+      ${best?`<div class="sub" style="margin-top:8px">最佳月份 <b style="color:${best.v>=0?'var(--up)':'var(--down)'}">${best.m}月 ${best.v>=0?'+':''}${Math.round(best.v)}</b> · 最紧月份 <b style="color:${worst.v>=0?'var(--up)':'var(--down)'}">${worst.m}月 ${worst.v>=0?'+':''}${Math.round(worst.v)}</b></div>`:'<div class="sub" style="margin-top:8px">该年度暂无流水记录</div>'}
     </div>
     <button class="btn btn-ghost" onclick="closeModal()">关闭</button>`);
   requestAnimationFrame(()=>{
     drawDonut($('#annualDonut'), legendY, money(totalOut));
     drawLineChart($('#annualLine'), [
-      {name:'收入',color:'ok',data:incomeData},
-      {name:'支出',color:'danger',data:outData}
+      {name:'收入',color:'danger',data:incomeData},
+      {name:'支出',color:'ok',data:outData}
     ], labels);
   });
 }
@@ -5824,11 +6050,62 @@ function delFixed(id){
 /* ---- 模块3：资产持仓（基金 / 债券 / ETF / 股票） ---- */
 const ASSET_TYPES = ['基金','债券','ETF','股票'];
 const ASSET_ICON = {'基金':'pie','债券':'wallet','ETF':'bar-chart','股票':'trending-up'};
-function assetProfit(a){ return (a.changes||[]).reduce((s,c)=>s+num(c.amount),0); }
-function assetValue(a){ return num(a.principal) + assetProfit(a); }
+/* 资金流水两类：
+   · principal —— 追加 / 撤出本金，只改本金、不算收益（否则加仓会被当成赚钱）
+   · profit    —— 「当年累计收益」快照，直接抄券商 / 支付宝「年度收益」那个数：
+                  2 月看到 266 就记 266，5 月看到 488 就记 488，不用自己相减。
+   由此：现值 = 本金 + 各年最后一次快照之和；某年收益 = 那一年最后一次快照。 */
+function chKind(c){ return (c && c.kind==='principal') ? 'principal' : 'profit'; }
+function assetPrincipalAdds(a){ return (a.changes||[]).filter(c=>chKind(c)==='principal').reduce((s,c)=>s+num(c.amount),0); }
+function assetPrincipal(a){ return num(a.principal) + assetPrincipalAdds(a); }
+function snapSort(x,y){
+  const p=String(x.date||''), q=String(y.date||'');
+  return p<q?-1 : p>q?1 : (num(x.at)-num(y.at));
+}
+/* 只取收益类快照，按日期排好（同一天按记录先后，后记的算数） */
+function profitSnaps(a){
+  return (a.changes||[]).filter(c=>chKind(c)!=='principal').slice().sort(snapSort);
+}
+/* 某年赚了多少 = 那一年最后一次快照的值（不是把整年的记录加起来） */
+function assetYearProfit(a, year){
+  const y0=year+'-01-01', y1=year+'-12-31';
+  let v=0;
+  profitSnaps(a).forEach(c=>{ if(c.date>=y0 && c.date<=y1) v=num(c.amount); });
+  return v;
+}
+/* 当年之内、截至 day 的累计收益：年线图用它，跨年不叠 */
+function assetYearProfitAt(a, year, day){
+  const y0=year+'-01-01';
+  let v=0;
+  profitSnaps(a).forEach(c=>{ if(c.date>=y0 && c.date<=day) v=num(c.amount); });
+  return v;
+}
+/* 截至 day 的总收益 = 往年各年收益之和 + 当年截至 day 的那条快照 */
+function assetProfitAt(a, day){
+  const y = String(day).slice(0,4), years = {};
+  profitSnaps(a).forEach(c=>{ const yy=String(c.date).slice(0,4); if(yy<y) years[yy]=1; });
+  let v = 0;
+  Object.keys(years).forEach(yy=>{ v += assetYearProfit(a, yy); });
+  return v + assetYearProfitAt(a, y, day);
+}
+function assetProfit(a){ return assetProfitAt(a,'9999-12-31'); }
+function assetValue(a){ return assetPrincipal(a) + assetProfit(a); }
 function assetHoldDays(a){ return Math.max(1, daysBetween(a.startDate, todayStr())); }
+/* 当年累计收益走势：按月末取「年初到这天」的累计收益 */
+function assetYearCurve(list, year){
+  const now=new Date();
+  const lastM = String(year)===String(now.getFullYear()) ? now.getMonth()+1 : 12;
+  const labels=[], data=[];
+  for(let m=1;m<=lastM;m++){
+    const lastDay=new Date(+year, m, 0).getDate();
+    const day=year+'-'+String(m).padStart(2,'0')+'-'+String(lastDay).padStart(2,'0');
+    labels.push(m+'月');
+    data.push(list.reduce((s,a)=>s+assetYearProfitAt(a,String(year),day),0));
+  }
+  return {labels, data};
+}
 function assetAnnual(a){
-  const p = num(a.principal);
+  const p = assetPrincipal(a);
   if(!p) return null;
   return assetProfit(a) / p * 365 / assetHoldDays(a) * 100;
 }
@@ -5840,8 +6117,10 @@ function renderAssetsView(){
   const el = $('#wealth-assets');
   const list = [...(state.wealth.assets||[])].sort((a,b)=>assetValue(b)-assetValue(a));
   const totalVal = list.reduce((a,x)=>a+assetValue(x),0);
-  const totalPri = list.reduce((a,x)=>a+num(x.principal),0);
+  const totalPri = list.reduce((a,x)=>a+assetPrincipal(x),0);
   const totalPro = list.reduce((a,x)=>a+assetProfit(x),0);
+  const yearNow = String(new Date().getFullYear());
+  const yearPro = list.reduce((a,x)=>a+assetYearProfit(x,yearNow),0);
   const totalPct = totalPri>0 ? totalPro/totalPri*100 : 0;
   const cls = totalPro>=0 ? 'up' : 'down';
 
@@ -5861,12 +6140,22 @@ function renderAssetsView(){
         <span class="big-num">${money(totalVal)}</span>
         ${totalPri>0?`<span class="as-badge ${cls}">${totalPro>=0?'+':''}${totalPct.toFixed(1)}%</span>`:''}
       </div>
-      <div class="as-meta">本金 ${money(totalPri)} · 浮动 <b style="color:${totalPro>=0?'var(--up)':'var(--down)'}">${totalPro>=0?'+':''}${money(totalPro)}</b></div>
+      <div class="as-meta">本金 ${money(totalPri)} · 累计收益 <b style="color:${totalPro>=0?'var(--up)':'var(--down)'}">${totalPro>=0?'+':''}${money(totalPro)}</b></div>
+      <div class="divider"></div>
+      <div class="row">
+        <span class="sub">${yearNow} 年累计收益</span>
+        <b class="money" style="margin-left:auto;color:${yearPro>=0?'var(--up)':'var(--down)'}">${yearPro>=0?'+':''}${money(yearPro)}</b>
+      </div>
+      <div class="sub" style="margin-top:4px">取今年最后一次记录的数，不用自己拿年末减年初</div>
+    </div>
+    <div class="card">
+      <h3>${ic('trending-up',15)} ${yearNow} 年收益走势</h3>
+      <canvas class="chart" id="assetYearLine" style="height:160px"></canvas>
     </div>
 
     <div class="stack">${list.map(a=>{
       const pro = assetProfit(a), val = assetValue(a);
-      const pri = num(a.principal);
+      const pri = assetPrincipal(a);
       const pct = pri>0 ? pro/pri*100 : 0;
       return `<div class="card clickable as-card" onclick="openAssetDetail('${a.id}')">
         <span class="icon-box">${ic(ASSET_ICON[a.type]||'trending-up',19)}</span>
@@ -5879,6 +6168,11 @@ function renderAssetsView(){
     }).join('')}</div>
 
     ${renderGoalCard(totalVal)}`;
+  requestAnimationFrame(()=>{
+    const cv=$('#assetYearLine'); if(!cv) return;
+    const c=assetYearCurve(list, yearNow);
+    drawLineChart(cv, [{name:'累计收益',color:'accent',data:c.data}], c.labels);
+  });
 }
 /* ---- 资产目标：给定目标/期限/年化 + 现有资产，反解每月需存金额（年金终值） ---- */
 function goalMonthly(g, curVal){
@@ -5973,8 +6267,9 @@ function assetYears(){
 // 截至某日（含）的市值；该日尚未建仓返回 null
 function assetValueAt(a, day){
   if(a.startDate > day) return null;
-  const ch = (a.changes||[]).filter(c=>c.date<=day).reduce((s,c)=>s+num(c.amount),0);
-  return num(a.principal) + ch;
+  let pri = num(a.principal);
+  (a.changes||[]).forEach(c=>{ if(chKind(c)==='principal' && c.date<=day) pri += num(c.amount); });
+  return pri + assetProfitAt(a, day);
 }
 function openAssetAnnual(y){
   const list = state.wealth.assets||[];
@@ -5990,7 +6285,9 @@ function openAssetAnnual(y){
     if(a.startDate > yearEnd) return;
     const begin = assetValueAt(a, prevEnd) || 0;
     const end   = assetValueAt(a, yearEnd) || 0;
-    const added = (a.startDate >= yearStart) ? num(a.principal) : 0;
+    const added = ((a.startDate >= yearStart) ? num(a.principal) : 0)
+      + (a.changes||[]).filter(c=>chKind(c)==='principal' && c.date>=yearStart && c.date<=yearEnd)
+                        .reduce((s,c)=>s+num(c.amount),0);
     const net   = end - begin - added;
     const base  = begin + added;
     beginTotal += begin; endTotal += end; addedTotal += added; netTotal += net;
@@ -6092,52 +6389,119 @@ function deleteAsset(id){
 }
 function openAssetDetail(id){
   const a = state.wealth.assets.find(x=>x.id===id);
-  const chs = [...(a.changes||[])].sort((x,y)=>x.date<y.date?-1:1);
-  const pro = assetProfit(a);
+  /* 收益记录存的是「当年累计」，列表里补一句「较上次 +N」，方便回看这一次涨了多少 */
+  let lastY='', lastV=0, firstOfYear=true;
+  const nowY = String(new Date().getFullYear());
+  const chs = [...(a.changes||[])].sort(snapSort).map(c=>{
+    const dd = String(c.date||'');
+    /* 跨年的记录把年份带出来，否则「12-20」看不出是去年的快照 */
+    const dLabel = dd.slice(0,4)===nowY ? dd.slice(5) : dd.slice(2,4)+'-'+dd.slice(5);
+    if(chKind(c)==='principal') return {c, tag:'本金', delta:null, dLabel};
+    const y = dd.slice(0,4);
+    if(y!==lastY){ lastY=y; lastV=0; firstOfYear=true; }
+    const d = num(c.amount) - lastV;
+    /* 每年第一条是「年初至今」，说「较上次」没有意义，不显示 */
+    const showD = !firstOfYear;
+    lastV = num(c.amount); firstOfYear=false;
+    return {c, tag:'累计', delta:showD?d:null, dLabel};
+  });
+  const pro = assetProfit(a), pri = assetPrincipal(a);
+  const yearNow = String(new Date().getFullYear());
+  const yearPro = assetYearProfit(a, yearNow);
+  const curve = assetYearCurve([a], yearNow);
   openModal(`
     <h2 style="display:flex;align-items:center;gap:8px">${ic(ASSET_ICON[a.type]||'trending-up',18)} ${esc(a.name)}</h2>
-    <div class="sub money" style="margin-bottom:10px">${esc(a.type)} · 本金 ${money(a.principal)} · 建仓 ${a.startDate} · 持有 ${assetHoldDays(a)} 天</div>
+    <div class="sub money" style="margin-bottom:10px">${esc(a.type)} · 本金 ${money(pri)} · 建仓 ${a.startDate} · 持有 ${assetHoldDays(a)} 天</div>
     <div class="card">
       <h3>${ic('activity',15)} 收益概况</h3>
       <div class="row">
         <div class="grow"><div class="sub">当前市值</div><div class="big-num">${money(assetValue(a))}</div></div>
-        <div style="text-align:right"><div class="sub">浮动盈亏</div>
-          <div class="big-num" style="font-size:var(--fs-20);color:${pro>=0?'var(--green)':'var(--red)'}">${pro>=0?'+':''}${money(pro)}</div></div>
+        <div style="text-align:right"><div class="sub">${yearNow} 年累计收益</div>
+          <div class="big-num" style="font-size:var(--fs-20);color:${yearPro>=0?'var(--up)':'var(--down)'}">${yearPro>=0?'+':''}${money(yearPro)}</div></div>
       </div>
       <div class="divider"></div>
-      <div class="row sub money"><span>累计收益率 ${num(a.principal)?((pro/num(a.principal))*100).toFixed(1)+'%':'—'}</span>
-        <span style="margin-left:auto">年化收益率 <b style="color:${pro>=0?'var(--green)':'var(--red)'}">${fmtAnnual(a)}</b></span></div>
+      <div class="row sub money"><span>累计收益 <b style="color:${pro>=0?'var(--up)':'var(--down)'}">${pro>=0?'+':''}${money(pro)}</b>（${pri?((pro/pri)*100).toFixed(1)+'%':'—'}）</span>
+        <span style="margin-left:auto">年化收益率 <b style="color:${pro>=0?'var(--up)':'var(--down)'}">${fmtAnnual(a)}</b></span></div>
+      <div class="sub" style="margin-top:6px">${yearNow} 年收益取今年最后一次记录，本金增减不算收益</div>
     </div>
     <div class="card">
-      <h3>${ic('list',15)} 浮动记录（可为负数，自动累加）</h3>
-      ${chs.length ? chs.map(c=>`
+      <h3>${ic('trending-up',15)} ${yearNow} 年累计收益走势</h3>
+      <canvas class="chart" id="assetOneLine" style="height:160px"></canvas>
+    </div>
+    <div class="card">
+      <h3>${ic('list',15)} 记录（收益填累计，本金增减单列）</h3>
+      ${chs.length ? chs.map(({c,tag,delta,dLabel})=>`
         <div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)">
-          <span class="sub money">${c.date.slice(5)}</span>
-          <span class="grow" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.note||'浮动')}</span>
-          <b class="money" style="color:${c.amount>=0?'var(--green)':'var(--red)'}">${c.amount>=0?'+':''}${money(c.amount)}</b>
+          <span class="sub money">${dLabel}</span>
+          <span class="grow" style="min-width:0">
+            <span style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.note||(tag==='本金'?'本金变动':'累计收益'))}${tag==='本金'?'<span class="tag blue" style="margin-left:5px">本金</span>':''}</span>
+            ${delta==null?'':`<span class="sub" style="display:block;font-size:var(--fs-11);opacity:.8">较上次 ${delta>=0?'+':''}${money(delta)}</span>`}
+          </span>
+          <b class="money" style="color:${c.amount>=0?'var(--up)':'var(--down)'}">${c.amount>=0?'+':''}${money(c.amount)}</b>
           <button class="btn btn-sm btn-ghost" style="margin-left:8px" onclick="delAssetChange('${id}','${c.id}')">${ic('x',14)}</button>
-        </div>`).join('') : '<div class="sub">还没有浮动记录，用下方按钮随时记一笔（涨跌都行）</div>'}
-      <button class="btn btn-primary" style="margin-top:10px" onclick="openAssetChangeModal('${id}')">+ 记一笔浮动</button>
+        </div>`).join('') : '<div class="sub">还没有记录，用下方按钮记收益或加减本金</div>'}
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn btn-primary" style="flex:1;white-space:nowrap" onclick="openAssetChangeModal('${id}')">记收益</button>
+        <button class="btn btn-ghost" style="flex:1;white-space:nowrap" onclick="openAssetPrincipalModal('${id}',1)">+ 加本金</button>
+        <button class="btn btn-ghost" style="flex:1;white-space:nowrap" onclick="openAssetPrincipalModal('${id}',-1)">− 减本金</button>
+      </div>
     </div>
     <button class="btn btn-ghost" onclick="openAssetModal('${id}')">编辑资产信息</button>`);
+  requestAnimationFrame(()=>{
+    const cv=$('#assetOneLine');
+    if(cv) drawLineChart(cv, [{name:'累计收益',color:'accent',data:curve.data}], curve.labels);
+  });
+}
+/* 本金增减：单独一类记录，只改本金、不进收益 */
+function openAssetPrincipalModal(id, sign){
+  const a = state.wealth.assets.find(x=>x.id===id); if(!a) return;
+  const isAdd = sign>=0;
+  openModal(`
+    <h2>${isAdd?'追加本金':'撤出本金'}</h2>
+    <p class="sub" style="margin:4px 0 12px">当前本金 ${money(assetPrincipal(a))}。这部分只改本金，不算收益，也不会拉高收益率。</p>
+    <div class="field"><label class="req">日期</label><input type="date" id="apDate" value="${todayStr()}"></div>
+    <div class="field"><label class="req">金额（元）</label><input type="number" id="apAmt" inputmode="decimal" placeholder="例如：1000"></div>
+    <div class="field"><label>备注</label><input type="text" id="apNote" placeholder="${isAdd?'例如：定投加仓':'例如：赎回一部分'}"></div>
+    <button class="btn btn-primary" onclick="saveAssetPrincipal('${id}',${isAdd?1:-1})">保存</button>
+    <button class="btn btn-ghost" style="margin-top:8px" onclick="closeModal()">取消</button>`);
+}
+function saveAssetPrincipal(id, sign){
+  const date=$('#apDate').value, amt=num($('#apAmt').value), note=($('#apNote').value||'').trim();
+  if(!date||!amt){ toast('请填写日期与金额'); return; }
+  const a = state.wealth.assets.find(x=>x.id===id); if(!a) return;
+  const signed = (sign>=0?1:-1)*Math.abs(amt);
+  if(assetPrincipal(a)+signed < 0){ toast('减太多了，本金不能变负'); return; }
+  a.changes = a.changes||[];
+  a.changes.push({id:uid(), date, amount:signed, note:note||(sign>=0?'追加本金':'撤出本金'), kind:'principal', at:Date.now()});
+  save(); closeModal(); openAssetDetail(id);
+  toast((sign>=0?'本金 +':'本金 −')+money(Math.abs(amt)));
 }
 function openAssetChangeModal(id){
+  const a = state.wealth.assets.find(x=>x.id===id) || {};
+  const year = String(new Date().getFullYear());
+  const snaps = profitSnaps(a).filter(c=>String(c.date||'').slice(0,4)===year);
+  const prev = snaps.length ? snaps[snaps.length-1] : null;
   openModal(`
-    <h2>记一笔浮动</h2>
-    <p class="sub" style="margin:4px 0 12px">盈亏金额，可以是负数。系统自动累加并计算年化收益率。</p>
+    <h2>记收益（当年累计）</h2>
+    <p class="sub" style="margin:4px 0 12px">填<b>今年到现在的累计收益</b>，照抄券商 / 支付宝「年度收益」那个数字就行：2 月看是 266 就记 266，5 月看是 488 就记 488，<b>不用自己减</b>。亏损填负数。</p>
     <div class="field"><label class="req">日期</label><input type="date" id="acDate" value="${todayStr()}"></div>
-    <div class="field"><label class="req">金额（元，亏损填负数）</label><input type="number" id="acAmt" inputmode="decimal" placeholder="例如：300 或 -150"></div>
-    <div class="field"><label>备注</label><input type="text" id="acNote" placeholder="例如：分红 / 加仓 500"></div>
+    <div class="field"><label class="req">${year} 年累计收益（元）</label><input type="number" id="acAmt" inputmode="decimal" placeholder="例如：488"></div>
+    <div class="sub" style="margin:-4px 0 12px">${year} 年上次记的：${prev ? (num(prev.amount)>=0?'+':'')+money(num(prev.amount))+'（'+prev.date.slice(5)+'）' : '还没有'}${prev?'，这次直接填现在的总数':''}</div>
+    <div class="field"><label>备注</label><input type="text" id="acNote" placeholder="例如：支付宝年度收益"></div>
     <button class="btn btn-primary" onclick="saveAssetChange('${id}')">保存</button>
     <button class="btn btn-ghost" style="margin-top:8px" onclick="closeModal()">取消</button>`);
 }
 function saveAssetChange(id){
   const date=$('#acDate').value, amount=num($('#acAmt').value), note=$('#acNote').value.trim();
-  if(!date||!amount){ toast('请填写日期与金额（亏损可用负数）'); return; }
-  const a = state.wealth.assets.find(x=>x.id===id);
+  if(!date || !$('#acAmt').value.trim()){ toast('请填写日期与今年累计收益'); return; }
+  const a = state.wealth.assets.find(x=>x.id===id); if(!a) return;
   a.changes = a.changes||[];
-  a.changes.push({id:uid(),date,amount,note});
+  /* 同一天再记一次就覆盖，别在列表里叠两条同日快照 */
+  const ex = a.changes.find(c=>chKind(c)!=='principal' && c.date===date);
+  if(ex){ ex.amount=amount; if(note) ex.note=note; ex.at=Date.now(); ex.cum=1; }
+  else a.changes.push({id:uid(),date,amount,note,kind:'profit',cum:1,at:Date.now()});
   save(); closeModal(); openAssetDetail(id);
+  toast('收益已记为 '+(amount>=0?'+':'')+money(amount));
 }
 function delAssetChange(id,cid){
   const a = state.wealth.assets.find(x=>x.id===id);
@@ -6147,6 +6511,9 @@ function delAssetChange(id,cid){
 /* ============ 健康页 ============ */
 function renderHealthPage(){
   if(healthTab==='career'){ renderCareerPage(); return; }
+  /* 疾病详情是全屏阅读态：切换条在详情里收起，回到列表/健康主页时再放出来 */
+  const sb=$('#healthSegBar');
+  if(sb) sb.classList.toggle('hidden', !$('#view-disease-detail').classList.contains('hidden'));
   renderLifeCard();
   renderExpEntry();
   /* 体验子页开着的时候，只刷它自己的内容，别把疾病列表和 fab 又抢回去 */
@@ -6314,10 +6681,10 @@ function renderExpPage(){
       + (g.y>nowY?'<em>计划</em>':(g.y===nowY?'<em>今年</em>':'')) + '</div>';
     html += g.items.map(expCardHTML).join('');
   });
-  /* 照片全靠相册文件名自动归位，这一页只留一句说明，不给手动按钮 */
+  /* 原图只在本机，不进备份也不写相册；换机靠「数据管理 › 体验原图包」的 zip */
   html += '<div class="sub" style="text-align:center;padding:16px 6px 4px;font-size:var(--fs-11);line-height:1.7">'
-    + '原图不进备份，上传时会另存一份到相册 <b style="white-space:nowrap">图片 › 意</b><br>'
-    + '换手机后打开这一页，照片会自己回来</div>';
+    + '原图只存这台手机，不进备份、也不写进相册<br>'
+    + '换手机前来这里导出一次 <b style="white-space:nowrap">数据管理 › 体验原图包</b></div>';
   v.innerHTML=html;
   expHydrate(v);
   expFitCover(v);
@@ -6351,6 +6718,9 @@ function expFitCover(root){
     window.__expFitBound=1;
     window.addEventListener('resize', function(){
       if(!expViewId) expFitCover(document.getElementById('view-exp'));
+      /* 成就页是同一套卡片，窗口变了也要跟着量一次 */
+      const av=document.getElementById('view-ach');
+      if(av && !av.classList.contains('hidden')) expFitCover(av);
     });
   }
   Array.prototype.forEach.call(root.querySelectorAll('.exp-card'), function(c){
@@ -6421,9 +6791,83 @@ function expViewPhoto(slot){
     const o=document.createElement('div');
     o.className='expv';
     o.innerHTML='<img src="'+v+'" alt="">';
-    o.onclick=function(){ o.remove(); };
     document.body.appendChild(o);
+    expZoomBind(o);
   });
+}
+/* 全屏看图的缩放：双指捏合 1–5 倍、放大后单指拖动、双击在 1 倍与 2.5 倍之间切换。
+   1 倍时点一下仍然退出（原来的手感），放大状态下点按不会再误关。 */
+function expZoomBind(o){
+  const img=o.querySelector('img'); if(!img) return;
+  const MAX=5, MIN=1;
+  let sc=1, tx=0, ty=0;
+  let pinch0=0, sc0=1, dragX=0, dragY=0, tx0=0, ty0=0;
+  let one0=null, moved=false, lastTap=0, dblTimer=null;
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const bounds=function(){
+    const w=img.clientWidth||1, h=img.clientHeight||1;
+    return { x: Math.max(0,(w*sc-w)/2), y: Math.max(0,(h*sc-h)/2) };
+  };
+  const paint=function(){
+    const b=bounds();
+    tx=clamp(tx,-b.x,b.x); ty=clamp(ty,-b.y,b.y);
+    img.style.transform='translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+sc.toFixed(3)+')';
+  };
+  const dist=function(t){
+    const dx=t[0].clientX-t[1].clientX, dy=t[0].clientY-t[1].clientY;
+    return Math.sqrt(dx*dx+dy*dy);
+  };
+  const zoomTo=function(n){
+    sc=clamp(n,MIN,MAX);
+    if(sc<=1.01){ sc=1; tx=0; ty=0; }
+    paint();
+  };
+  o.addEventListener('touchstart', function(e){
+    o.classList.add('zooming');
+    if(e.touches.length>=2){
+      pinch0=dist(e.touches); sc0=sc; moved=true;
+      one0=null;
+    }else if(e.touches.length===1){
+      one0={x:e.touches[0].clientX, y:e.touches[0].clientY};
+      tx0=tx; ty0=ty; moved=false;
+    }
+  }, {passive:true});
+  o.addEventListener('touchmove', function(e){
+    if(e.touches.length>=2 && pinch0>0){
+      e.preventDefault();
+      const d=dist(e.touches);
+      sc=clamp(sc0*(d/pinch0),MIN,MAX);
+      paint();
+      return;
+    }
+    if(e.touches.length===1 && one0){
+      const dx=e.touches[0].clientX-one0.x, dy=e.touches[0].clientY-one0.y;
+      if(Math.abs(dx)>6 || Math.abs(dy)>6) moved=true;
+      if(sc>1.01){
+        e.preventDefault();
+        tx=tx0+dx; ty=ty0+dy; paint();
+      }
+    }
+  }, {passive:false});
+  o.addEventListener('touchend', function(e){
+    o.classList.remove('zooming');
+    if(sc<=1.01){ sc=1; tx=0; ty=0; paint(); }
+    if(pinch0>0 && e.touches.length<2) pinch0=0;
+    if(e.touches.length===0){
+      if(!moved){
+        if(sc<=1.01){
+          /* 没放大时点一下就是退出，不留 300ms 的等待，手感跟原来一样 */
+          o.remove();
+          return;
+        }
+        /* 放大状态下双击复位；单击什么都不做，免得看细节时误关 */
+        const now=Date.now();
+        if(now-lastTap<320){ clearTimeout(dblTimer); zoomTo(1); lastTap=0; }
+        else { lastTap=now; dblTimer=setTimeout(function(){ lastTap=0; }, 320); }
+      }
+      one0=null;
+    }
+  }, {passive:true});
 }
 function expMarkDone(id){
   const e=(state.health.exp||[]).find(function(x){ return x.id===id; });
@@ -6459,6 +6903,7 @@ function expHydrate(root){
 
 /* ---- 编辑器 ---- */
 function openExpModal(id){
+  expDraftDiscard();
   const e = id ? (state.health.exp||[]).find(function(x){ return x.id===id; }) : null;
   const ed = {
     id: e ? e.id : uid(),
@@ -6499,7 +6944,7 @@ function openExpModal(id){
     </div>
     <div class="field"><label>照片</label>
       <div class="exp-imgs" id="expImgs">${expImgsHTML(ed)}</div>
-      <div class="exp-tip">自动压到长边 1600px 存本机，同时存一份到相册 <b>图片 › 意</b>（换手机靠它带走）；备份里只带一张小预览，不占你的云额度。</div>
+      <div class="exp-tip">自动压到长边 1600px，只存本机，不写进相册。备份里只带一张小预览；换手机用「数据管理 › 体验原图包」把原图带走。</div>
     </div>
     <button class="btn btn-primary" onclick="saveExp()">保存</button>
     ${e?'<button class="btn btn-ghost" style="margin-top:8px;color:var(--red)" onclick="delExp(\''+e.id+'\')">删除这条</button>':''}
@@ -6544,7 +6989,10 @@ function saveExp(){
   e.title=title; e.status=status; e.planAt=planAt; e.doneAt=doneAt;
   e.who=who; e.place=place; e.cost=cost; e.note=note;
   e.photos=(ed.photos||[]).slice(); e.cover=ed.cover||'';
+  (ed._del||[]).forEach(function(sl){ ImgStore.del(sl); ImgStore.del(sl+'_t'); });
+  ed._del=[]; ed._new=[];
   if(becameDone) expPayOnce(e);
+  window._expEdit=null;          // 保存过了，关弹窗时别再当草稿回收
   save(); closeModal();
   renderExpEntry(); renderExpPage();
   toast(becameDone ? '兑现了 · 已记一笔支出' : '已保存');
@@ -6608,10 +7056,210 @@ function expEncode(cv, q){
   return url;
 }
 /* 96×96 的模糊占位，约 4–6KB，跟着备份走：换机后在缩略图位置能看出大致画面，
-   而不是一团纯色。真正的原图在相册里（见 expAddPhotos），不占云额度。 */
+   而不是一团纯色。真正的原图在本机 ImgStore（见 expAddPhotos），不占云额度。 */
 function expBlurOf(img){
   try{ return expScale(img, 96).toDataURL('image/jpeg', 0.5); }catch(e){ return ''; }
 }
+/* ---- 成就页：整页照搬体验页那套版式（年份时间轴 + 卡片 + 阅读态详情 + 照片），
+        数据挂在技能上（sk.achv），一个技能一页。图片流程与体验完全同一份代码。 ---- */
+var achSkId = null, achViewId = null;
+function achArr(){ const sk = achSkId ? findSkill(achSkId) : null; return sk ? (sk.achv||[]) : []; }
+function achYearOf(a){
+  const s = String((a && a.date) || '');
+  if(/^\d{4}/.test(s)) return Number(s.slice(0,4));
+  if(a && a.createdAt){ const d = new Date(a.createdAt); if(!isNaN(d)) return d.getFullYear(); }
+  return new Date().getFullYear();
+}
+/* 年份倒序，同年内新的在前 */
+function achAll(){
+  return achArr().slice().sort(function(a,b){
+    const ya=achYearOf(a), yb=achYearOf(b);
+    if(ya!==yb) return yb-ya;
+    const da=String(a.date||''), db=String(b.date||'');
+    if(da!==db) return da<db?1:-1;
+    return 0;
+  });
+}
+function openAchPage(skId){
+  const sk=findSkill(skId); if(!sk) return;
+  achSkId=skId; achViewId=null;
+  ['view-skill-list','view-skill-detail','view-level-detail'].forEach(function(id){
+    const el=document.getElementById(id); if(el) el.classList.add('hidden');
+  });
+  const v=$('#view-ach'); if(!v) return;
+  v.classList.remove('hidden');
+  showBackBtn();
+  renderAchPage();
+  window.scrollTo(0,0);
+  try{ expGalleryBackfill(); }catch(e){}
+}
+function closeAchPage(){
+  achSkId=null; achViewId=null;
+  const v=$('#view-ach'); if(v) v.classList.add('hidden');
+  if(editing){
+    $('#view-level-detail').classList.remove('hidden');
+    renderLevelDetail();
+  }else{
+    $('#view-skill-list').classList.remove('hidden');
+  }
+  setFab(null);
+}
+function renderAchPage(){
+  const v=$('#view-ach'); if(!v) return;
+  const sk=achSkId ? findSkill(achSkId) : null;
+  if(!sk){ v.innerHTML=''; return; }
+  /* 详情态：先看样子，不是先看表单 */
+  if(achViewId){
+    const one=achArr().find(function(x){ return x.id===achViewId; });
+    if(one){ setFab(null); v.innerHTML=achDetailHTML(one); expHydrate(v); return; }
+    achViewId=null;
+  }
+  setFab(function(){ openAchModal(achSkId,''); });
+  const list=achAll();
+  if(!list.length){
+    v.innerHTML='<div class="card empty">'+ic('star',28)
+      +'<b>还没有一条成就</b>'
+      +'<span class="sub">练出点什么就记一句<br>弹完第一首完整的曲子，也算</span>'
+      +'<div class="empty-act"><button class="btn btn-primary" onclick="openAchModal(\''+sk.id+'\',\'\')">记第一个</button></div></div>';
+    return;
+  }
+  const groups=[];
+  list.forEach(function(a){
+    const y=achYearOf(a);
+    let g=groups.find(function(x){ return x.y===y; });
+    if(!g){ g={y:y,items:[]}; groups.push(g); }
+    g.items.push(a);
+  });
+  const nowY=new Date().getFullYear();
+  let html='';
+  groups.forEach(function(g){
+    html += '<div class="exp-year"><b>'+g.y+'</b><span>'+g.items.length+' 条</span>'
+      + (g.y===nowY?'<em>今年</em>':'') + '</div>';
+    html += g.items.map(achCardHTML).join('');
+  });
+  html += '<div class="sub" style="text-align:center;padding:16px 6px 4px;font-size:var(--fs-11);line-height:1.7">'
+    + '照片和体验共用一套存放，原图不进备份、也不写相册<br>换手机用 <b style="white-space:nowrap">数据管理 › 体验原图包</b> 导出再导入</div>';
+  v.innerHTML=html;
+  expHydrate(v);
+  expFitCover(v);
+}
+function achCardHTML(a){
+  const meta=[];
+  if(a.date) meta.push(fmtExpDate(a.date));
+  const ph=(a.photos||[])[0];
+  return '<div class="exp-card done" onclick="openAchDetail(\''+a.id+'\')">'
+    + '<div class="exp-body">'
+    +   '<div class="exp-h"><i class="exp-dot"></i><h4>'+esc(a.title||'未命名')+'</h4></div>'
+    +   (meta.length?'<div class="exp-meta">'+meta.map(function(m){ return '<b>'+m+'</b>'; }).join('')+'</div>':'')
+    +   (a.note?'<div class="exp-note">'+rich(a.note)+'</div>':'')
+    + '</div>'
+    + (ph?'<div class="exp-cover"><img '+(a.cover?'src="'+a.cover+'" ':'')+'data-slot="'+ph+'_t" alt=""></div>':'')
+    + '</div>';
+}
+function achDetailHTML(a){
+  const meta=[];
+  if(a.date) meta.push(fmtExpDate(a.date));
+  const phs=(a.photos||[]).slice();
+  const hero=phs.shift();
+  let html='<div class="expd">';
+  html += '<div class="expd-bar"><button class="expd-edit" onclick="openAchModal(\''+achSkId+'\',\''+a.id+'\')">编辑</button></div>';
+  if(hero){
+    html += '<div class="expd-hero"><img '+(a.cover?'src="'+a.cover+'" ':'')
+      + 'data-slot="'+hero+'" alt="" style="filter:blur(14px);transform:scale(1.04)" '
+      + 'onclick="expViewPhoto(\''+hero+'\')"></div>';
+  }
+  html += '<h1 class="expd-title">'+esc(a.title||'未命名')+'</h1>';
+  if(meta.length) html += '<div class="expd-meta">'+meta.map(function(m){ return '<b>'+m+'</b>'; }).join('<i>·</i>')+'</div>';
+  if(a.note) html += '<div class="expd-note">'+rich(a.note)+'</div>';
+  if(phs.length){
+    html += '<div class="expd-photos">'+phs.map(function(s){
+      return '<img data-slot="'+s+'" alt="" style="filter:blur(14px);transform:scale(1.03)" '
+        + 'onclick="expViewPhoto(\''+s+'\')">';
+    }).join('')+'</div>';
+  }
+  html += '</div>';
+  return html;
+}
+function openAchDetail(id){
+  if(!id) return;
+  achViewId=id;
+  renderAchPage();
+  window.scrollTo(0,0);
+}
+function closeAchDetail(){
+  achViewId=null;
+  renderAchPage();
+  window.scrollTo(0,0);
+}
+function openAchModal(skId, id){
+  const sk=findSkill(skId); if(!sk) return;
+  expDraftDiscard();
+  sk.achv = sk.achv || [];
+  const ex = id ? sk.achv.find(x=>x.id===id) : null;
+  if(id && !ex) return;
+  const ed = { id: ex ? ex.id : uid(), photos: ex ? (ex.photos||[]).slice() : [], cover: ex ? (ex.cover||'') : '' };
+  window._expEdit = ed;          /* expAddPhotos / expDelPhoto 认这个对象 */
+  openModal(`
+    <h2>${ex?'编辑成就':'记一个成就'}</h2>
+    <p class="sub" style="margin:4px 0 12px">练出点什么就记一句，别只留进度条。</p>
+    <div class="field"><label class="req">标题</label><input type="text" id="achTitle" value="${ex?esc(ex.title||''):''}" placeholder="例如：弹完第一首完整的曲子"></div>
+    <div class="field"><label class="req">日期</label><input type="date" id="achDate" value="${ex&&ex.date?ex.date:todayStr()}"></div>
+    <div class="field"><label>收获</label><textarea id="achNote" style="min-height:88px;resize:vertical" placeholder="想记住的那个瞬间，或想明白的一句话">${ex?esc(ex.note||''):''}</textarea></div>
+    <div class="field"><label>照片</label>
+      <div class="exp-imgs" id="expImgs">${expImgsHTML(ed)}</div>
+      <div class="exp-tip">自动压到长边 1600px，只存本机，不写进相册。备份里只带一张小预览；换手机用「数据管理 › 体验原图包」把原图带走。</div>
+    </div>
+    <button class="btn btn-primary" onclick="saveAch('${skId}','${id||''}')">保存</button>
+    ${ex?`<button class="btn btn-ghost" style="margin-top:8px;color:var(--red)" onclick="delAch('${skId}','${ex.id}')">删除这条</button>`:''}
+    <button class="btn btn-ghost" style="margin-top:8px" onclick="window._expEdit=null;closeModal()">取消</button>`);
+  expHydrate($('#expImgs'));
+}
+function saveAch(skId, id){
+  const sk=findSkill(skId); if(!sk) return;
+  const title=String(($('#achTitle')||{}).value||'').trim();
+  const date=String(($('#achDate')||{}).value||'') || todayStr();
+  const note=String(($('#achNote')||{}).value||'').trim();
+  if(!title){ toast('给这个成就起个名字'); return; }
+  const ed = window._expEdit || {};
+  sk.achv = sk.achv || [];
+  let a = id ? sk.achv.find(x=>x.id===id) : null;
+  if(!a){ a = { id: ed.id || uid(), createdAt: Date.now() }; sk.achv.push(a); }
+  a.title=title; a.date=date; a.note=note;
+  a.photos=(ed.photos||[]).slice(); a.cover=ed.cover||'';
+  (ed._del||[]).forEach(function(sl){ ImgStore.del(sl); ImgStore.del(sl+'_t'); });
+  ed._del=[]; ed._new=[];
+  window._expEdit=null;
+  touchSkill(sk); save(); closeModal();
+  if(editing) renderLevelDetail();
+  renderSkillPage();
+  const v=$('#view-ach'); if(v && !v.classList.contains('hidden')) renderAchPage();
+  toast(id?'成就已更新':'已记下这个成就');
+}
+function delAch(skId, id){
+  const sk=findSkill(skId); if(!sk) return;
+  const a=(sk.achv||[]).find(x=>x.id===id);
+  uiAsk({
+    title:'删掉这条成就？',
+    desc:'附带的照片也一起删，不可恢复。',
+    ok:'删除', cancel:'留着', danger:true,
+    onOk:function(){
+      /* 三份都要删：记录里存着的、这次新加还没保存的、从草稿里摘掉但还没落删的 */
+      const ed=window._expEdit||{}, kill={};
+      ((a&&a.photos)||[]).forEach(sl=>{ kill[sl]=1; });
+      (ed._new||[]).forEach(sl=>{ kill[sl]=1; });
+      (ed._del||[]).forEach(sl=>{ kill[sl]=1; });
+      Object.keys(kill).forEach(sl=>{ ImgStore.del(sl); ImgStore.del(sl+'_t'); });
+      sk.achv=(sk.achv||[]).filter(x=>x.id!==id);
+      window._expEdit=null;
+      touchSkill(sk); save(); closeModal();
+      if(editing) renderLevelDetail();
+      renderSkillPage();
+      const v=$('#view-ach'); if(v && !v.classList.contains('hidden')) renderAchPage();
+      toast('已删除');
+    }
+  });
+}
+
 function expImgsHTML(ed){
   const cells=(ed.photos||[]).map(function(slot){
     const u=ImgStore.get(slot+'_t')||'';
@@ -6655,18 +7303,11 @@ function expAddPhotos(files){
       ImgStore.set(slot, bigUrl);
       ImgStore.set(slot+'_t', smUrl);
       ed.photos.push(slot);
+      (ed._new = ed._new || []).push(slot);   // 没保存前算草稿，取消时统一回收
       if(!ed.cover) ed.cover=expBlurOf(img);
-      /* 顺手往系统相册写一份（Pictures/意/，文件名就是槽位名）。
-         换机时相册一定会被带走，回来按名字自动归位。
-         相册那份用 JPEG，不依赖 WebP 支持；写失败也不影响本地照常使用。
-         写完就记账，backfill 不会再把同一张重写一遍（以前就是这里重了，害你相册多一份）。 */
-      try{
-        const nat=window.RewardNative;
-        if(nat && typeof nat.saveExpPhoto==='function'){
-          nat.saveExpPhoto(slot, cv.toDataURL('image/jpeg', 0.82));
-          galMark(slot);
-        }
-      }catch(e){}
+      /* 不再往系统相册写副本（2026-12-04 用户决定：同一张图存两处是冗余）。
+         现在原图只在本机 IndexedDB，换机靠「数据管理 › 体验原图包」的 zip。
+         旧版本写到 Pictures/意 的文件不主动删，也不再补写。 */
       next();
     }).catch(function(){ toast('这张读不出来，换一张'); next(); });
   };
@@ -6675,70 +7316,86 @@ function expAddPhotos(files){
 function expDelPhoto(slot){
   const ed=window._expEdit; if(!ed) return;
   ed.photos=(ed.photos||[]).filter(function(s){ return s!==slot; });
-  ImgStore.del(slot); ImgStore.del(slot+'_t');
+  if((ed._new||[]).indexOf(slot)>=0){
+    /* 这次刚加的、还没落库：直接从本机删掉，不必等保存 */
+    ed._new=ed._new.filter(function(s){ return s!==slot; });
+    ImgStore.del(slot); ImgStore.del(slot+'_t');
+  }else{
+    /* 已经存过的老图只从草稿里摘掉，保存时才真删。以前这里是立即删，
+       点错一张再取消，原图就永久没了（记录里还挂着这个槽位，显示成空白）。 */
+    ed._del=(ed._del||[]).concat([slot]);
+  }
   if(!ed.photos.length) ed.cover='';
   const box=$('#expImgs'); if(box) box.innerHTML=expImgsHTML(ed);
 }
 
-/* 哪些槽位的图已经写进相册了。存本机（localStorage），不进备份 ——
-   换机后新手机的「已写过」记录本来就该是空的，靠相册里的文件说话。
-   以前用 expGalSig 拼整批签名去重，结果每加一张新照片签名就变，整批重写一次，
-   同一张图会留下 .jpg + .webp 两份。改成逐槽位记账，一辈子只写一次。 */
-var _galWritten=null;
-function galWritten(){
-  if(_galWritten) return _galWritten;
-  try{ _galWritten=JSON.parse(localStorage.getItem('expGalWritten')||'[]'); }catch(e){ _galWritten=[]; }
-  if(!Array.isArray(_galWritten)) _galWritten=[];
-  return _galWritten;
-}
-function galMark(slot){
-  if(!slot) return;
-  const a=galWritten();
-  if(a.indexOf(slot)>=0) return;
-  a.push(slot);
-  try{ localStorage.setItem('expGalWritten', JSON.stringify(a)); }catch(e){}
-}
+/* 相册副本已经取消：原图只存本机 IndexedDB，换机走「体验原图包」zip。
+   这里保留一个空壳，是怕老版本遗留的调用点 / 旧 localStorage 记账炸掉；新代码别再往里写。 */
+function expGalleryBackfill(){}
 
-/* 存量照片补存相册：这版之前上传的图只在本机 ImgStore 里，相册里没有副本。
-   打开体验页时静默补一次，只补没记过账的；已经是 JPEG 的原样传，WebP 的转一次再传
-   —— 相册里只留一种格式，别再制造第二份。 */
-function expGalleryBackfill(){
+/* ---------- 体验原图包：换手机时把原图搬过去 ---------- */
+/* 原图不进 JSON 备份（每张 200–400KB，天天同步会把免费额度吃光），但换机又确实需要。
+   所以单独打一个 zip：manifest.json 记「槽位名 → 属于哪条体验」，图片文件就用槽位名命名。
+   新手机先还原数据（条目和槽位名有了），再导入 zip（像素按名字贴回去），顺序反了会对不上号。 */
+var _expZipBusy=false;
+function expZipMB(n){ return (Number(n||0)/1048576).toFixed(1)+'MB'; }
+/* 需要跟着原图包走的槽位：体验照片 + 技能成就里的照片 */
+function allPhotoSlots(){
+  const out=[];
+  (state.health.exp||[]).forEach(function(e){ (e.photos||[]).forEach(function(s){ if(s) out.push({slot:s, exp:e.id, title:e.title||'', date:e.doneAt||e.planAt||''}); }); });
+  (state.skills||[]).forEach(function(sk){ (sk.achv||[]).forEach(function(a){ (a.photos||[]).forEach(function(s){ if(s) out.push({slot:s, exp:'ach:'+sk.id, title:sk.name+' · '+(a.title||'成就'), date:a.date||''}); }); }); });
+  return out;
+}
+function expExportZip(){
   const nat=window.RewardNative;
-  if(!nat || typeof nat.saveExpPhoto!=='function') return;
-  const all=[];
-  (state.health.exp||[]).forEach(function(e){ (e.photos||[]).forEach(function(s){ if(s) all.push(s); }); });
-  if(!all.length) return;
-  let i=0;
-  const step=function(){
-    if(i>=all.length) return;
-    const slot=all[i++];
-    if(galWritten().indexOf(slot)>=0){ setTimeout(step,0); return; }
-    ImgStore.peek(slot, function(url){
-      if(!url){ setTimeout(step,10); return; }
-      const done=function(){ galMark(slot); setTimeout(step,150); };
-      try{
-        if(url.indexOf('data:image/webp')!==0){
-          nat.saveExpPhoto(slot, url);   /* jpeg / png 原样写，零重编码 */
-          done();
-          return;
-        }
-        const img=new Image();
-        img.onload=function(){
-          try{
-            const cv=document.createElement('canvas');
-            cv.width=img.width; cv.height=img.height;
-            cv.getContext('2d').drawImage(img,0,0);
-            nat.saveExpPhoto(slot, cv.toDataURL('image/jpeg',0.82));
-          }catch(e){}
-          done();
-        };
-        img.onerror=done;
-        img.src=url;
-      }catch(e){ setTimeout(step,150); }
+  if(_expZipBusy){ toast('还在打包，稍等'); return; }
+  if(!nat || typeof nat.expZipBegin!=='function'){ toast('这个版本还不支持导出原图包'); return; }
+  const items=allPhotoSlots();
+  if(!items.length){ toast('还没有可导的照片'); return; }
+  let r={};
+  try{ r=JSON.parse(nat.expZipBegin()||'{}'); }catch(e){ r={}; }
+  if(!r || !r.ok){ toast((r&&r.error)||'开不了临时目录'); return; }
+  _expZipBusy=true;
+  let i=0, added=0, missing=0;
+  const next=function(){
+    if(i>=items.length){ finish(); return; }
+    const it=items[i++];
+    ImgStore.peek(it.slot, function(url){
+      if(!url){ missing++; next(); return; }
+      let ok=false;
+      try{ ok=!!nat.expZipAdd(it.slot, url); }catch(e){ ok=false; }
+      if(ok){ added++; if(added%4===0) toast('正在打包 '+added+' 张…'); }
+      else missing++;
+      setTimeout(next, 0);
     });
   };
-  step();
+  const finish=function(){
+    _expZipBusy=false;
+    if(!added){ toast('本机没有可导的原图'); return; }
+    const man={ app:'lifeRPG', kind:'exp-photos', version:1,
+      exportedAt:new Date().toISOString(), count:added, photos:items };
+    let out={};
+    try{ out=JSON.parse(nat.expZipFinish(JSON.stringify(man))||'{}'); }catch(e){ out={}; }
+    if(!out || !out.ok){ toast((out&&out.error)||'打包失败'); return; }
+    const miss=missing ? ('（跳过 '+missing+' 张本机没有的）') : '';
+    toast('已打包 '+out.count+' 张 · '+expZipMB(out.bytes)+miss+'，选个 App 发出去');
+  };
+  toast('正在打包原图…');
+  next();
 }
+/* 导入：选 zip → 原生解压 → 逐张按文件名回传，复用「相册找回」那条回调按槽位名归位 */
+function expImportZip(){
+  const nat=window.RewardNative;
+  if(!nat || typeof nat.expZipImport!=='function'){ toast('这个版本还不支持导入原图包'); return; }
+  const need={};
+  allPhotoSlots().forEach(function(it){ need[it.slot]=1; });
+  if(!Object.keys(need).length){ toast('先还原数据备份，再导入原图包'); return; }
+  window.__expGalAuto=false;
+  window.__expGalBuf=[];
+  window.__expGalNeed=need;
+  try{ nat.expZipImport(); }catch(e){ toast('打不开选择器'); }
+}
+
 
 /* 换机后自动找回：备份里有槽位名、本机图片库是空的 → 自己扫相册捡回来，一张都不用点。
    权限没给过就顺势问一次；用户拒了也不打扰，底部的手动按钮还在。 */
@@ -6748,9 +7405,7 @@ function expAutoRestore(){
   if(!nat || typeof nat.autoRestorePhotos!=='function') return;
   if(_expAutoBusy) return;
   const need={};
-  (state.health.exp||[]).forEach(function(e){
-    (e.photos||[]).forEach(function(s){ if(s) need[s]=1; });
-  });
+  allPhotoSlots().forEach(function(it){ need[it.slot]=1; });
   const slots=Object.keys(need);
   if(!slots.length) return;
 
@@ -6759,17 +7414,15 @@ function expAutoRestore(){
   let i=0;
   const fire=function(){
     if(!pending.length) return;          /* 图都在本机，别去打扰相册 */
+    /* 这个版本已经不往相册写副本了，所以也不再主动申请相册权限。
+       只有用户早先给过权限（1.9/2.0 那两版）时，才静默扫一次，把他手机上
+       旧版本留下的 Pictures/意 文件捞回来；没权限就安静跳过，不弹窗。 */
+    if(typeof nat.hasGalleryPerm==='function' && !nat.hasGalleryPerm()) return;
     _expAutoBusy=true;
     window.__expGalAuto=true;
     window.__expGalBuf=[];
     window.__expGalNeed=need;
-    const run=function(){
-      try{ nat.autoRestorePhotos(JSON.stringify(pending)); }
-      catch(e){ _expAutoBusy=false; window.__expGalAuto=false; }
-    };
-    if(typeof nat.hasGalleryPerm==='function' && nat.hasGalleryPerm()){ run(); return; }
-    window.__expPermAfter=run;
-    try{ nat.requestGalleryPerm(); }
+    try{ nat.autoRestorePhotos(JSON.stringify(pending)); }
     catch(e){ _expAutoBusy=false; window.__expGalAuto=false; }
   };
   const scan=function(){
@@ -6812,7 +7465,14 @@ window.__onGalleryDone=function(count, err){
   let k=0, hit=0, miss=0;
   const step=function(){
     if(k>=buf.length){
-      if(hit){ renderExpEntry(); renderExpPage(); toast((auto?'已自动找回 ':'找回 ')+hit+' 张'+(miss?('，'+miss+' 张对不上号'):'')); }
+      if(hit){
+        renderExpEntry(); renderExpPage();
+        /* 成就和体验共用一条图片通道：技能页开着就顺手把缩略图/详情图补上，
+           不然刚找回的照片要等下次进页面才出现 */
+        try{ renderSkillPage(); }catch(e){}
+        try{ const av=$('#view-ach'); if(av && !av.classList.contains('hidden')) renderAchPage(); }catch(e){}
+        toast((auto?'已自动找回 ':'找回 ')+hit+' 张'+(miss?('，'+miss+' 张对不上号'):''));
+      }
       else if(!auto) toast('这些照片对不上号');
       return;
     }
@@ -6825,7 +7485,6 @@ window.__onGalleryDone=function(count, err){
       try{
         ImgStore.set(slot, it.url);
         ImgStore.set(slot+'_t', expEncode(expScale(img,420), 0.66));
-        galMark(slot);      /* 相册里本来就有这份，别再回填一遍 */
         hit++;
       }catch(e){ miss++; }
       step();
@@ -6836,11 +7495,11 @@ window.__onGalleryDone=function(count, err){
   step();
 };
 
-/* ---- 疾病管理 ---- */
+/* ---- 健康管理（原名「疾病管理」，标题改成更好懂的说法，数据字段还是 diseases） ---- */
 function renderDiseaseList(){
   const el = $('#view-disease-list');
   const ds = [...state.health.diseases].sort((a,b)=>b.cost-a.cost);
-  let html = `<div class="card" style="padding:14px 14px 4px"><h3>${ic('activity',15)} 疾病管理</h3></div>`;
+  let html = `<div class="card" style="padding:14px 14px 4px"><h3>${ic('activity',15)} 健康管理</h3></div>`;
   if(!ds.length){
     html += `<div class="card empty">${ic('shield',28)}<b>暂无疾病档案</b><span class="sub">记录每一次“debuff”<br>管理治疗与康复</span><div class="empty-act"><button class="btn btn-primary" onclick="openDiseaseModal()">添加疾病</button></div></div>`;
   }else{
@@ -6903,6 +7562,8 @@ function findDisease(id){ return state.health.diseases.find(x=>x.id===id); }
 function openDiseaseDetail(id){
   $('#view-disease-list').classList.add('hidden');
   $('#healthLife').classList.add('hidden');
+  $('#healthExp').classList.add('hidden');   // 只留这条疾病的全部内容，上面的体验入口一起收起来
+  const sb=$('#healthSegBar'); if(sb) sb.classList.add('hidden');   // 详情页里不需要再切页签
   const v = $('#view-disease-detail');
   v.classList.remove('hidden');
   showBackBtn();
@@ -6923,7 +7584,7 @@ function renderDiseaseDetail(id){
         <span class="tag ${d.status==='康复'?'green':'blue'}">${d.status}</span>
       </div>
       <div class="divider"></div>
-      <div class="row"><span class="sub">总花费</span><b class="money" style="color:var(--red);margin-left:auto">${money(d.cost)}</b></div>
+      <div class="row"><span class="sub">总花费</span><b class="money" style="color:var(--down);margin-left:auto">${money(d.cost)}</b></div>
       ${d.notes?`<div class="sub" style="margin-top:8px;background:var(--card2);border-radius:10px;padding:10px;white-space:pre-wrap;line-height:1.75">${rich(d.notes)}</div>`:''}
       <div class="row" style="margin-top:10px;gap:8px">
         <button class="btn btn-sm btn-ghost" style="flex:1" onclick="openDiseaseModal('${d.id}')">编辑</button>
@@ -7234,7 +7895,7 @@ function renderCareerPays(){
             <div class="sub money">工时 ${p.hours?Math.round(p.hours)+'h':'未填'}${h!=null?' · 时薪 '+money(Math.round(h)):''}</div>
             ${p.note?`<div class="sub">${esc(p.note)}</div>`:''}
           </div>
-          <b class="money" style="color:var(--green)">+${money(p.income)}</b>
+          <b class="money" style="color:var(--up)">+${money(p.income)}</b>
           <button class="btn btn-sm btn-ghost" style="margin-left:8px" onclick="event.stopPropagation();delPay('${p.id}')">${ic('x',14)}</button>
         </div>`;
       }).join('') : '<div class="sub" style="padding:6px 0">还没有记录，点下方按钮记一个月</div>'}
@@ -7245,7 +7906,7 @@ function renderCareerPays(){
     </div>`;
   if(recs.length){
     requestAnimationFrame(()=>{
-      drawLineChart($('#payIncChart'), [{name:'收入',color:'ok',data:incData}], labels);
+      drawLineChart($('#payIncChart'), [{name:'收入',color:'danger',data:incData}], labels);
       drawLineChart($('#payHrChart'), [{name:'时薪',color:'accent',data:hrData}], labels);
     });
   }
@@ -7359,21 +8020,29 @@ function _downloadTextAsFile(text, filename){
 }
 function _tryDownloadExport(){
   const text = window.__exportText||'', name = window.__exportName||'backup.json';
+  /* App 里：原生写成一个真 .json 文件，再弹系统分享面板（微信/网盘/保存到文件）；
+     比「复制一大段文本粘到备忘录」靠谱得多，也不会被输入法吃掉换行。 */
+  const nat=window.RewardNative;
+  if(nat && typeof nat.saveTextFile==='function'){
+    let out={};
+    try{ out=JSON.parse(nat.saveTextFile(name, text)||'{}'); }catch(e){ out={}; }
+    if(out && out.ok){ toast('已生成 '+out.name+'，选个 App 发出去'); return; }
+  }
   if(_isAppWebView()){ toast('当前是 App 环境，已改用复制：粘贴到备忘录存成 .json'); _copyExportText(); return; }
   const ok = _downloadTextAsFile(text, name);
   if(!ok){ toast('下载失败，已改用复制'); _copyExportText(); }
   else toast('已导出 '+name);
 }
-/* 导出弹窗：PC 直接下载 .json，WebView 自动回退到复制文本 */
+/* 导出弹窗：App 内写成文件走系统分享，PC 浏览器直接下载，都失败才回退复制文本 */
 function showExportModal(text, filename){
   window.__exportText = text; window.__exportName = filename;
   openModal(`
     <h2>导出备份</h2>
-    <p class="sub" style="margin:4px 0 10px">在电脑浏览器可直接<b>下载 .json 文件</b>；若你用的是打包好的 App，浏览器会拦截下载，请点<b>「复制文本」</b>，粘贴到备忘录 / 文本里存成一个 <code>.json</code>，换设备用「导入」还原。</p>
+    <p class="sub" style="margin:4px 0 10px">点「保存为文件」会生成一个 <code>.json</code> 并弹出系统分享面板，发到微信 / 网盘 / 存进手机都行。电脑浏览器上则直接下载。换设备时用「导入」还原。</p>
     <textarea id="expText" readonly onclick="this.select()" style="width:100%;box-sizing:border-box;min-height:170px;max-height:40vh;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:var(--fs-12);line-height:1.45;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical;white-space:pre-wrap;word-break:break-all">${esc(text)}</textarea>
     <div class="sub" style="margin:6px 0 0">文件名：<b>${esc(filename)}</b> · 共 ${text.length} 字符</div>
     <div style="display:flex;gap:8px;margin-top:12px">
-      <button class="btn btn-primary" style="flex:1" onclick="_tryDownloadExport()">下载 .json 文件</button>
+      <button class="btn btn-primary" style="flex:1" onclick="_tryDownloadExport()">保存为文件</button>
       <button class="btn btn-ghost" style="flex:1" onclick="_copyExportText()">复制文本</button>
     </div>
     <button class="btn btn-ghost" style="margin-top:8px" onclick="closeModal()">关闭</button>`);
@@ -7419,6 +8088,7 @@ function applySnapshot(obj, force, done){
   }
   if(life){
     state.skills = Array.isArray(life.skills) ? normalizeSkillTones(life.skills) : [];
+    state.skills.forEach(sk=>normalizeSkillXp(sk));   // 老备份里的「打卡次数」折成专注时长
     state.insights = (life.insights||[]).filter(x=>x&&x.id&&x.skillId);
     /* 财富走和本机读取同一份归一：短信记的账（src:'sms' / smsId / off / fixedId）原样带回来 */
     state.wealth = normalizeWealth(life.wealth);
@@ -7481,8 +8151,17 @@ function openDataModal(){
     </div>
     <div class="card" style="margin-bottom:10px">
       <h3 style="margin-bottom:6px">${ic('download',15)} 导出全部数据</h3>
-      <div class="sub" style="margin-bottom:10px">导出包含技能、财富、健康、职业与日记的完整 JSON。电脑浏览器可直接下载 .json 文件；打包 App 内会自动回退为复制文本。</div>
+      <div class="sub" style="margin-bottom:10px">导出包含技能、财富、健康、职业与日记的完整 JSON。打包 App 内会生成 .json 文件并弹系统分享面板；电脑浏览器直接下载。</div>
       <button class="btn btn-primary" onclick="exportAll()">导出全部数据</button>
+    </div>
+    <div class="card" style="margin-bottom:10px">
+      <h3 style="margin-bottom:6px">${ic('camera',15)} 体验原图包</h3>
+      <div class="sub" style="margin-bottom:10px">原图太大，不进 JSON 备份，也<b>不会</b>再往相册写副本——它只存这台手机。换手机时导出一个 .zip（图片原样，长边 1600，体验和成就的照片都在里面），发到新手机后先还原数据、再导入它，照片就按条目归位。</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary" style="flex:1;white-space:nowrap" onclick="expExportZip()">导出原图包</button>
+        <button class="btn btn-ghost" style="flex:1;white-space:nowrap" onclick="expImportZip()">导入原图包</button>
+      </div>
+      <div class="sub" style="margin-top:8px">顺序别反：<b>先还原数据，再导入原图</b>，否则对不上号。</div>
     </div>
     <div class="card" style="margin-bottom:10px">
       <h3 style="margin-bottom:6px">${ic('upload',15)} 导入数据</h3>
@@ -8147,14 +8826,14 @@ function fabPick(kind){
   /* ---------------- settings / trash ---------------- */
   function applyTheme(){
     var t = conf.theme;
-if(t !== "blue" && t !== "paper" && t !== "dark" && t !== "ios") t = "blue";
+if(t !== "blue" && t !== "paper" && t !== "dark") t = "blue";
 document.body.setAttribute("data-theme", t);
 /* 移动端浏览器地址栏跟随主题，避免深色页面顶一条浅色条 */
 var metaTheme = document.querySelector('meta[name="theme-color"]');
 if(metaTheme){
-  metaTheme.setAttribute('content', {blue:'#eef4fa', paper:'#f6f3ec', dark:'#1a1815', ios:'#f2f2f7'}[t] || '#eef4fa');
+  metaTheme.setAttribute('content', {blue:'#eef4fa', paper:'#f6f3ec', dark:'#1a1815'}[t] || '#eef4fa');
 }
-var themeNames = {blue:"蓝色", paper:"暖黄", dark:"深色", ios:"iOS"};
+var themeNames = {blue:"蓝色", paper:"暖黄", dark:"深色"};
 g("dyBtnTheme").title = "当前主题：" + (themeNames[t] || t) + "，点击切换";
 g("dyBtnTheme").setAttribute("aria-label", "切换主题，当前为" + (themeNames[t] || t));
     Array.prototype.forEach.call(document.querySelectorAll("#dyThemeSeg button"), function(b){
@@ -8260,11 +8939,11 @@ g("dyBtnTheme").setAttribute("aria-label", "切换主题，当前为" + (themeNa
       b.onclick = function(){ setView(b.getAttribute("data-v")); };
     });
     g("dyBtnTheme").onclick = function(){
-      var order = ["blue", "paper", "dark", "ios"];
+      var order = ["blue", "paper", "dark"];
       if(order.indexOf(conf.theme) < 0) conf.theme = "blue";
       conf.theme = order[(order.indexOf(conf.theme) + 1) % order.length];
       saveConf(); applyTheme(); renderSettings();
-      toast("主题颜色：" + ({ blue: "蓝色", paper: "暖黄", dark: "黑色", ios: "iOS" })[conf.theme]);
+      toast("主题颜色：" + ({ blue: "蓝色", paper: "暖黄", dark: "黑色" })[conf.theme]);
     };
     g("dyBtnSettings").onclick = function(){ renderSettings(); setOverlay("dySettingsOverlay", true); };
     g("dySettingsClose").onclick = function(){ setOverlay("dySettingsOverlay", false); };
@@ -8351,7 +9030,8 @@ g("dyBtnTheme").setAttribute("aria-label", "切换主题，当前为" + (themeNa
     }catch(e){ data.entries = []; }
     var c = readJSON(CONF_KEY, {});
     if(c && typeof c === "object"){
-      if(c.theme === "blue" || c.theme === "paper" || c.theme === "dark" || c.theme === "ios") conf.theme = c.theme;
+      if(c.theme === "blue" || c.theme === "paper" || c.theme === "dark") conf.theme = c.theme;
+      else if(c.theme === "ios") conf.theme = "blue";   // 旧版 iOS 主题已删，回落到蓝色
       else if(c.theme === "light") conf.theme = "paper";
       else if(c.theme === "auto") conf.theme = "blue";
       if(c.lastBackupAt) conf.lastBackupAt = c.lastBackupAt;
@@ -8690,10 +9370,10 @@ if(location.search.indexOf('selftest')>=0){
       ok('编辑额外花销就地更新不新增', it0.extras.length===before && ee && ee.amount===999 && ee.note==='改过');
       closeModal();
     })();
-    state.wealth.assets.push({id:uid(),type:'基金',name:'沪深300',principal:10000,startDate:'2026-01-01',changes:[{id:uid(),date:'2026-06-01',amount:500},{id:uid(),date:'2026-10-01',amount:-200}]});
+    state.wealth.assets.push({id:uid(),type:'基金',name:'沪深300',principal:10000,startDate:'2026-01-01',changes:[{id:uid(),date:'2026-06-01',amount:266,cum:1},{id:uid(),date:'2026-10-01',amount:488,cum:1}]});
     switchWealthTab('assets');
     ok('资产页渲染', $('#wealth-assets').innerHTML.indexOf('沪深300')>=0 && $('#wealth-assets').innerHTML.indexOf('总市值')>=0);
-    ok('资产浮动自动累加', Math.abs(assetProfit(state.wealth.assets[0])-300)<0.001);
+    ok('资产收益取当年最后一次累计值，不相加', Math.abs(assetProfit(state.wealth.assets[0])-488)<0.001);
     state.wealth.fixed.push({id:uid(),name:'房租',category:'必需',amount:1500,startDate:'2026-01-01'});
     switchWealthTab('cash');
     ok('固定开销自动计入', $('#wealth-cash').innerHTML.indexOf('房租')>=0 && $('#wealth-cash').innerHTML.indexOf('固定开销')>=0);
@@ -8738,9 +9418,9 @@ if(location.search.indexOf('selftest')>=0){
       ok('体验年份按完成日期归属', expYearOf(e2)===y && expYearOf(state.health.exp.find(x=>x.id==='e3'))===y-1);
       ok('体验排序：同年新的在前、往年垫底', expAll()[0].id==='e2' && expAll()[2].id==='e3');
       ok('相册找回的两个回调挂在 window 上', typeof window.__onGalleryItem==='function' && typeof window.__onGalleryDone==='function');
-      ok('体验页没有手动找回/清理按钮，换机全靠自动', (function(){
+      ok('体验页没有手动找回/清理按钮，换机写明走原图包', (function(){
         const txt = $('#view-exp').textContent || '';
-        return txt.indexOf('从相册找回')<0 && txt.indexOf('清理')<0
+        return txt.indexOf('从相册找回')<0 && txt.indexOf('清理')<0 && txt.indexOf('原图包')>=0
             && typeof expRestoreFromGallery==='undefined'
             && typeof expCleanDupes==='undefined';
       })());
@@ -8809,16 +9489,32 @@ if(location.search.indexOf('selftest')>=0){
           return typeof expAutoRestore==='function' && typeof window.__onGalleryPerm==='function';
         }catch(err){ return false; }
       })());
-      ok('相册写入逐槽位记账，同一张不会重写', (function(){
-        let before=[];
-        try{ before=JSON.parse(localStorage.getItem('expGalWritten')||'[]'); }catch(e){}
-        galMark('exp_dedup_x'); galMark('exp_dedup_x'); galMark('exp_dedup_x');
-        const n=galWritten().filter(function(s){ return s==='exp_dedup_x'; }).length;
-        try{ localStorage.setItem('expGalWritten', JSON.stringify(before)); }catch(e){}
-        _galWritten=null;
-        return n===1;
+      ok('加图不再往相册写副本（只写本机 ImgStore）', (function(){
+        /* 同一张图存两处是冗余：加图路径里不该再出现 saveExpPhoto / 相册记账 */
+        return String(expAddPhotos).indexOf('saveExpPhoto')<0
+            && typeof galMark==='undefined' && typeof galWritten==='undefined'
+            && String(expGalleryBackfill).indexOf('saveExpPhoto')<0;
       })());
       ok('封面预览用 96px 而不是 16px', expBlurOf.toString().indexOf('96')>=0);
+      ok('数据管理里挂了原图包的导出入', typeof expExportZip==='function' && typeof expImportZip==='function'
+        && openDataModal.toString().indexOf('expExportZip')>=0
+        && openDataModal.toString().indexOf('expImportZip')>=0);
+      ok('原图包：没原生桥只提示、不抛错', (function(){
+        const bak=window.RewardNative; window.RewardNative=null;
+        let safe=true;
+        try{ expExportZip(); expImportZip(); }catch(e){ safe=false; }
+        window.RewardNative=bak;
+        return safe;
+      })());
+      ok('原图包：没还原数据前不放行导入', (function(){
+        const bak=window.RewardNative, bakExp=state.health.exp;
+        window.RewardNative={ expZipImport:function(){ window.__zipPicked=true; } };
+        state.health.exp=[]; window.__zipPicked=false;
+        expImportZip();
+        const blocked=!window.__zipPicked;
+        state.health.exp=bakExp; window.RewardNative=bak; window.__zipPicked=false;
+        return blocked;
+      })());
       ok('体验随备份往返、且不夹带原图', (function(){
         const snap = appSnapshot();
         const ex = (snap.life && snap.life.health && snap.life.health.exp) || [];
@@ -8977,17 +9673,31 @@ if(location.search.indexOf('selftest')>=0){
       const t=todayStr();
       return Number(state.focusLog[t])>=25*60000 && Number(skCk(sk).log[t])>=25*60000;
     })());
-    ok('明细页显示今天/本月且按技能区分', (function(){
+    ok('明细页按技能区分且带当月三格', (function(){
       const sk=state.skills[0]; if(!sk) return false;
       openFocusStats('');
       const h=$('#ckBody').innerHTML;
-      const allOk = ckSheetOpen() && h.indexOf('今天')>=0 && h.indexOf('本月')>=0 && h.indexOf('25<i>分</i>')>=0
-        && h.indexOf('本月日均')>=0 && document.querySelectorAll('#ckBody .ck-d').length>=new Date().getDate();
+      const allOk = ckSheetOpen() && h.indexOf('当月专注')>=0 && h.indexOf('当月日均')>=0 && h.indexOf('25<i>分</i>')>=0
+        && document.querySelectorAll('#ckBody .ck-d').length>=new Date().getDate();
       closeFocusStats();
       openFocusStats(sk.id);
       const ownOk = $('#ckTitle').textContent.indexOf(sk.name)>=0 && $('#ckBody').innerHTML.indexOf('25<i>分</i>')>=0;
       const backOk = (function(){ const r=window.__androidBack(); return r===true && !ckSheetOpen(); })();
       return allOk && ownOk && backOk;
+    })());
+    ok('专注明细能翻到历史月份再翻回来', (function(){
+      const sk=state.skills[0]; if(!sk) return false;
+      openFocusStats(sk.id);
+      const nowTxt=new Date().getFullYear()+' 年 '+(new Date().getMonth()+1)+' 月';
+      const atNow=$('#ckBody').innerHTML.indexOf(nowTxt)>=0;
+      ckMonthShift(-1);
+      const pm=new Date(); pm.setDate(1); pm.setMonth(pm.getMonth()-1);
+      const prevTxt=pm.getFullYear()+' 年 '+(pm.getMonth()+1)+' 月';
+      const atPrev=$('#ckBody').innerHTML.indexOf(prevTxt)>=0;
+      ckMonthShift(1);
+      const backNow=$('#ckBody').innerHTML.indexOf(nowTxt)>=0;
+      closeFocusStats();
+      return atNow && atPrev && backNow && ckSheetYM===new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0');
     })());
     switchPage('health');
     ok('健康页含职业页签', $$('#page-health .seg-bar .seg-btn').length===2);
@@ -9208,7 +9918,7 @@ if(location.search.indexOf('selftest')>=0){
     window.dyAPI.resetAll();
     switchPage('diary');
     $('#dyBtnTheme').click();
-    ok('四主题全局切换', ['blue','paper','dark','ios'].indexOf(document.body.getAttribute('data-theme'))>=0);
+    ok('三主题全局切换（iOS 已删）', ['blue','paper','dark'].indexOf(document.body.getAttribute('data-theme'))>=0);
     $('#dyBtnNew').click();
     Rte.set($('#dyEditorBody'), '自检日记条目');
     $('#dyEditorDone').click();
@@ -9258,22 +9968,66 @@ if(location.search.indexOf('selftest')>=0){
     ok('资产目标卡渲染', (function(){ state.wealth.goal={target:1000000,years:10,rate:2,pvAuto:true,pvManual:0}; return renderGoalCard(100000).indexOf('资产目标')>=0; })());
     state.wealth.goal=null;
 
-    // -- 功能2：打卡经验条 + 满 need 自动升级 --
+    // -- 功能2：经验条 + 专注时长攒满升级（不再看打卡次数）--
     openNewSkillModal(); $('#nsName').value='打卡测试'; createSkill();
     const xk = state.skills.find(s=>s.name==='打卡测试');
-    xk.level=1; xk.checkins=0; xk.levels[0].need=2;
+    xk.level=1; xk.checkins=0; xk.xpMs=0; xk.levels[0].min=50;   // 本级要 50 分钟专注
     openLevelDetail(xk.id,1);
     checkin(xk.id);
-    ok('未满阈值不升级', xk.level===1 && xk.checkins===1);
+    ok('打卡只开一段专注、不当场加进度', xk.level===1 && xk.xpMs===0);
     /* 现在打卡会先开一段专注，专注没走完不允许再打——这一步是真实规则 */
     checkin(xk.id);
     ok('专注没走完时不能重复打卡', xk.level===1 && xk.checkins===1);
     Yi.giveUp();                       // 放弃这一段，模拟"专注结束"
-    checkin(xk.id);
-    ok('打满自动升级并清零经验', xk.level===2 && xk.checkins===0);
-    setLvNeed('5');
-    ok('升级所需次数可编辑', lvNeed(xk)===5);
+    ckFocusAdd(30*60000, xk.id);
+    ok('专注没攒满不升级', xk.level===1 && Math.round(xk.xpMs/60000)===30);
+    ckFocusAdd(20*60000, xk.id);
+    ok('专注时长攒满自动升级并清零', xk.level===2 && xk.xpMs===0);
+    setLvNeed('80');
+    ok('升级所需时长可编辑（分钟）', lvMin(xk)===80);
     ok('技能卡改用单一打卡按钮', $('#skillList') && (function(){ goBack(); const h=$('#skillList').innerHTML; return h.indexOf('xp-track')<0 && h.indexOf('sk-check')>=0; })());
+    ok('技能卡进度是一条 7px 条（宽度按百分比、颜色按阶段）', (function(){
+      const css=[].map.call(document.querySelectorAll('style'), function(s){ return s.textContent; }).join('');
+      const h=$('#skillList').innerHTML;
+      const sk0=state.skills[0];
+      return h.indexOf('class="sk-xp"')>=0 && h.indexOf('width:')>=0
+          && /\.sk-meta \.sk-xp\{[^}]*height:7px/.test(css)
+          && /sk-xp>i\{[^}]*background:var\(--bar,var\(--green\)\)/.test(css)
+          && (sk0 ? h.indexOf(lvBarVars(sk0))>=0 : true);
+    })());
+    ok('五阶段进度条配色：绿 / 蓝 / 紫 / 红 / 金', (function(){
+      const want=['--bar:var(--green)','--bar:var(--blue)','--bar:var(--purple)','--bar:var(--red)','--bar:var(--gold)'];
+      const wantRgb=['--barRgb:var(--ok-rgb)','--barRgb:var(--info-rgb)','--barRgb:var(--violet-rgb)','--barRgb:var(--danger-rgb)','--barRgb:var(--gold-rgb)'];
+      for(let i=1;i<=5;i++){
+        if(lvBarVars({level:i}).indexOf(want[i-1])!==0) return false;
+        if(lvBarVars({level:i}).indexOf(wantRgb[i-1])<0) return false;
+      }
+      /* 越界不能炸：0 和 9 都夹到两端 */
+      return lvBarVars({level:0}).indexOf('--gold')<0
+          && lvBarVars({level:9}).indexOf('--bar:var(--gold)')===0
+          && lvBarVars({}).indexOf('--bar:var(--green)')===0;
+    })());
+    ok('等级徽章跟进度条同色（Lv.1 绿 → Lv.5 金）', (function(){
+      const css=[].map.call(document.querySelectorAll('style'), function(s){ return s.textContent; }).join('');
+      const h=$('#skillList').innerHTML;
+      return /\.sk-lv\{[^}]*color:var\(--bar,var\(--ink-2\)\)/.test(css)
+          && /\.sk-lv\{[^}]*background:rgb\(var\(--barRgb/.test(css)
+          && h.indexOf('class="sk-lv')>=0 && h.indexOf('--barRgb:')>=0;
+    })());
+    ok('金色是独立变量（不是拿 warn 的琥珀顶）', (function(){
+      const cs=getComputedStyle(document.body);
+      const g=cs.getPropertyValue('--gold').trim(), w=cs.getPropertyValue('--warn').trim();
+      return g && w && g!==w;
+    })());
+    ok('时长超过 60 分钟按小时说', fmtMinCN(30)==='30分' && fmtMinCN(60)==='1小时'
+      && fmtMinCN(90)==='1小时30分' && fmtMinCN(300)==='5小时');
+    ok('坚果云卡片和 R2 一样：状态 + 三按钮，账号收进「设置」弹窗', (function(){
+      const h=Yi.jgyCardHTML();
+      return h.indexOf('openJgySettings')>=0 && h.indexOf('type="password"')<0
+          && h.indexOf('jgyEmail')<0 && h.indexOf('jgyStatus')>=0
+          && typeof Yi.openJgySettings==='function' && typeof Yi.saveJgyForm==='function'
+          && String(Yi.openJgySettings).indexOf('jgyEmail')>=0;
+    })());
 
     // -- 功能3：悟道树（技能详情内小标签 · 发光树 · 常驻名字） --
     ok('已移除顶部技能/悟道大标签', !document.getElementById('skillSeg') && !document.getElementById('view-skill-tree'));
@@ -9359,6 +10113,181 @@ if(location.search.indexOf('selftest')>=0){
     ok('年度总结不列未来年份', (function(){
       const ys = cashYears();
       return ys.every(y=>Number(y)<=new Date().getFullYear());
+    })());
+
+    // -- 本轮（12 条改动）：成就 / 资产年收益 / 详情页排版 --
+    ok('技能成就：新增能落盘，删掉不留残渣', (function(){
+      const sk=state.skills[0]; if(!sk) return false;
+      const before=(sk.achv||[]).length;
+      openAchModal(sk.id,'');
+      $('#achTitle').value='自检成就';
+      $('#achDate').value='2026-01-02';
+      $('#achNote').value='练到了**新东西**';
+      saveAch(sk.id,'');
+      const got=(sk.achv||[]).find(a=>a.title==='自检成就');
+      sk.achv=(sk.achv||[]).filter(a=>!got||a.id!==got.id);
+      save();
+      return !!got && got.date==='2026-01-02' && (sk.achv||[]).length===before;
+    })());
+    ok('成就排在「本等级内容」上方', (function(){
+      const sk=state.skills[0]; if(!sk) return false;
+      openLevelDetail(sk.id,1);
+      const h=$('#view-level-detail').innerHTML;
+      const gained = h.indexOf('成就')>=0 && h.indexOf('成就') < h.indexOf('本等级内容');
+      goBack();
+      return gained;
+    })());
+    ok('成就页照搬体验页版式：年份时间轴 + 卡片 + 阅读态详情 + 逐层返回', (function(){
+      const sk=state.skills[0]; if(!sk) return false;
+      const bak=sk.achv||[];
+      sk.achv=[{id:'za1',title:'自检成就A',date:'2026-01-02',note:'一句话收获',photos:[],createdAt:1},
+               {id:'za2',title:'自检成就B',date:'2025-05-06',note:'',photos:[],createdAt:2}];
+      openLevelDetail(sk.id,1);
+      openAchPage(sk.id);
+      const box=$('#view-ach');
+      const listOK = !box.classList.contains('hidden')
+        && box.querySelectorAll('.exp-card').length===2
+        && box.querySelectorAll('.exp-year').length===2
+        && box.innerHTML.indexOf('今年')>=0;
+      openAchDetail('za1');
+      const t=box.querySelector('.expd-title');
+      const detOK = !!t && t.textContent==='自检成就A' && !!box.querySelector('.expd-edit');
+      const back1 = window.__androidBack()===true && achViewId===null
+        && box.querySelectorAll('.exp-card').length===2 && !box.classList.contains('hidden');
+      const back2 = window.__androidBack()===true && achSkId===null
+        && box.classList.contains('hidden') && !$('#view-level-detail').classList.contains('hidden');
+      sk.achv=bak;
+      goBack();
+      return listOK && detOK && back1 && back2;
+    })());
+    ok('成就编辑保留照片槽位与封面', (function(){
+      const sk=state.skills[0]; if(!sk) return false;
+      const bak=sk.achv||[];
+      sk.achv=[{id:'zp1',title:'带图的',date:'2026-02-02',note:'',photos:['exp_zp1_1'],cover:'data:image/jpeg;base64,xx',createdAt:1}];
+      openAchModal(sk.id,'zp1');
+      const pre = $('#achTitle').value==='带图的';
+      $('#achNote').value='改了';
+      saveAch(sk.id,'zp1');
+      const a=sk.achv[0];
+      const good = pre && a.note==='改了' && (a.photos||[]).length===1
+        && a.photos[0]==='exp_zp1_1' && !!a.cover;
+      sk.achv=bak; save();
+      if(!$('#modalRoot').classList.contains('hidden')) closeModal();
+      return good;
+    })());
+    ok('资产：收益按当年累计快照，不相加；本金增减不算收益', (function(){
+      const a={id:'z1',type:'基金',name:'自检',principal:1000,startDate:'2026-01-01',changes:[
+        {id:'c1',date:'2026-02-01',amount:266,cum:1},
+        {id:'c2',date:'2026-03-01',amount:500,kind:'principal'},
+        {id:'c3',date:'2026-04-01',amount:-100,kind:'principal'},
+        {id:'c4',date:'2026-05-01',amount:488,cum:1}
+      ]};
+      /* 本金 1000+500−100=1400；2 月记 266、5 月记 488 → 现值 488（不是 754） */
+      return assetPrincipal(a)===1400 && assetProfit(a)===488 && assetValue(a)===1888
+        && assetYearProfit(a,'2026')===488 && assetYearProfit(a,'2025')===0
+        && assetProfitAt(a,'2026-03-15')===266 && assetValueAt(a,'2026-03-15')===1766
+        && assetProfitAt(a,'2025-12-31')===0;
+    })());
+    ok('老数据逐笔浮动自动转成累计快照（可重复执行）', (function(){
+      const w = normalizeWealth({assets:[{id:'m1',type:'基金',name:'旧',principal:1000,startDate:'2026-01-01',
+        changes:[{id:'x1',date:'2026-02-01',amount:200},{id:'x2',date:'2026-03-01',amount:88},
+                 {id:'x3',date:'2026-03-20',amount:300,kind:'principal'}]}]});
+      const a = w.assets[0];
+      const once = a.changes.every(c=>c.kind==='principal'||c.cum===1) && a.changes[1].amount===288 && assetProfit(a)===288;
+      const again = normalizeWealth(w).assets[0];
+      return once && again.changes[1].amount===288 && assetPrincipal(again)===1300 && assetProfit(again)===288;
+    })());
+    ok('资产页展示今年累计收益并画出走势图', (function(){
+      const bak=state.wealth.assets;
+      state.wealth.assets=[{id:'z2',type:'基金',name:'自检',principal:1000,startDate:'2026-01-01',
+        changes:[{id:'d1',date:todayStr(),amount:88}]}];
+      switchWealthTab('assets');
+      const h=$('#wealth-assets').innerHTML;
+      const hasLine=!!$('#assetYearLine');
+      state.wealth.assets=bak;
+      switchWealthTab('cash');
+      return h.indexOf('年累计收益')>=0 && hasLine;
+    })());
+    ok('疾病详情收起健康/职业切换条，返回后复原', (function(){
+      state.health.diseases = state.health.diseases || [];
+      const d={id:'zdis',name:'自检病',icon:'activity',status:'治疗中',diagnoseDate:'2026-01-01',
+        cost:0,notes:'',milestones:[],tasks:[]};
+      state.health.diseases.push(d);
+      switchPage('health');
+      openDiseaseDetail('zdis');
+      const hidden=$('#healthSegBar').classList.contains('hidden');
+      expViewId=null;                 // 别让上一段体验详情把返回吃走
+      goBack();
+      const back=!$('#healthSegBar').classList.contains('hidden');
+      state.health.diseases=state.health.diseases.filter(x=>x.id!=='zdis');
+      save();
+      return hidden && back;
+    })());
+    ok('日记阅读页：页码挪到顶部、编辑挪到底部、删除并入操作区', (function(){
+      const head=document.querySelector('#dyReadOverlay .dy-sheet-head');
+      const foot=document.querySelector('#dyReadOverlay .dy-sheet-foot');
+      return !!head && !!foot && !!head.querySelector('#dyReadPos') && !head.querySelector('#dyReadEdit')
+        && !!foot.querySelector('#dyReadEdit') && !!foot.querySelector('#dyReadDelete');
+    })());
+    ok('全屏看图支持双指缩放', typeof expZoomBind==='function'
+      && Array.prototype.map.call(document.querySelectorAll('style'),n=>n.textContent).join('').indexOf('touch-action:none')>=0);
+    function expAddSlotTest(ed, slot){
+      ed.photos.push(slot);
+      (ed._new = ed._new || []).push(slot);
+    }
+    ok('编辑弹窗取消：新加的图被回收，删掉的老图不会跟着没了', (function(){
+      const killed=[], orig=ImgStore.del;
+      ImgStore.del=function(k){ killed.push(k); };
+      try{
+        openExpModal('');
+        const ed=window._expEdit; if(!ed) return false;
+        expAddSlotTest(ed,'__draftNew');          // 假装刚加了一张
+        ed.photos.push('__draftOld');             // 假装这张是已经存过的老图
+        expDelPhoto('__draftNew');                // 新图：立即删
+        expDelPhoto('__draftOld');                // 老图：只从草稿摘掉，等保存才删
+        const afterDel=killed.slice();
+        closeModal();                             // 取消
+        return afterDel.indexOf('__draftNew')>=0 && afterDel.indexOf('__draftOld')<0
+            && killed.indexOf('__draftOld')<0 && window._expEdit===null;
+      } finally { ImgStore.del=orig; }
+    })());
+    ok('保存时才真删草稿里摘掉的老图', (function(){
+      const killed=[], orig=ImgStore.del;
+      ImgStore.del=function(k){ killed.push(k); };
+      try{
+        state.health.exp.push({id:'__draftE',title:'草稿',status:'done',doneAt:'2026-05-01',photos:['__keep','__drop'],cover:'',createdAt:'2026-01-01',paid:true});
+        openExpModal('__draftE');
+        if(!window._expEdit) return false;
+        expDelPhoto('__drop');
+        saveExp();
+        return killed.indexOf('__drop')>=0 && killed.indexOf('__keep')<0
+            && window._expEdit===null;
+      } finally {
+        ImgStore.del=orig;
+        state.health.exp=state.health.exp.filter(x=>x.id!=='__draftE');
+        save();
+      }
+    })());
+    ok('技能数据缺层 / 等级越界会被补齐', (function(){
+      const sk={id:'__pad',name:'缺层',level:9,xpMs:0,levels:[{text:'a'}],checkins:0,tone:0};
+      normalizeSkillXp(sk);
+      return sk.level===5 && sk.levels.length===5
+          && typeof sk.levels[4].text==='string' && typeof sk.levels[0].min==='number';
+    })());
+    ok('专注账本按键日期排序（翻月边界靠 keys[0]）', (function(){
+      const o=normalizeFocusLog({'2026-05-02':60000,'2024-01-01':60000,'2026-01-01':60000});
+      return Object.keys(o)[0]==='2024-01-01' && Object.keys(o).length===3;
+    })());
+    ok('删技能会一起清掉成就照片和悟道记录', (function(){
+      state.skills.push({id:'__delSk',name:'待删',level:1,checkins:0,tone:0,levels:blankLevels(),createdAt:'2026-01-01',
+        achv:[{id:'__da',title:'成就',date:'2026-01-02',note:'',photos:['__dp1','__dp2'],cover:'',createdAt:1}]});
+      state.insights.push({id:'__di1',skillId:'__delSk',title:'悟到',content:'一句',date:'2026-01-03',createdAt:1});
+      const killed=[], orig=ImgStore.del;
+      ImgStore.del=function(k){ killed.push(k); };
+      try{ confirmDeleteSkill('__delSk'); } finally { ImgStore.del=orig; }
+      return state.skills.filter(x=>x.id==='__delSk').length===0
+          && state.insights.filter(x=>x.skillId==='__delSk').length===0
+          && killed.indexOf('__dp1')>=0 && killed.indexOf('__dp2_t')>=0;
     })());
 
     const failed = results.filter(r=>r.indexOf('FAIL')===0);

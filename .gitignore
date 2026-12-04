@@ -7,6 +7,8 @@ node_modules/
 # 每轮改动前的本地回退点，只是本机保险，不进仓库
 /index.html.bak.*
 /backup/
+# 出包后留在本机备装的 apk，不进仓库
+/*.apk
 
 android/.gradle/
 android/build/

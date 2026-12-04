@@ -375,32 +375,31 @@ public class NativeBridge {
        （手机克隆 / 云相册 / 发给自己都行）。文件名直接用 IndexedDB 的槽位名，
        换机后按名字放回去就能原样归位，不需要任何额外的对应表。 */
 
-    /** 把一张图写进相册 Pictures/意/，文件名 = 槽位名。后台线程，失败不影响主流程。 */
+    /** 把一张图写进相册 Pictures/意/，文件名 = 槽位名。返回是否真的写成功。
+        以前返回 void，前端不看结果就记账，写失败也当写过了 —— 相册里一直空着、
+        回填又永远跳过，这就是「Pictures/意 是个空文件夹」的根因。
+        桥方法本来就跑在 WebView 的 JavaBridge 线程上，同步写不会卡界面。 */
     @JavascriptInterface
-    public void saveExpPhoto(String slot, String dataUrl) {
+    public boolean saveExpPhoto(String slot, String dataUrl) {
         try {
-            if (slot == null || dataUrl == null || dataUrl.length() < 32) return;
-            final String name = slot.replaceAll("[^A-Za-z0-9._-]", "_");
-            final Context app = act.getApplicationContext();
-            new Thread(new Runnable() {
-                @Override
-                public void run() {
-                    writeGallery(app, name, dataUrl);
-                }
-            }).start();
-        } catch (Exception ignored) {
+            if (slot == null || dataUrl == null || dataUrl.length() < 32) return false;
+            String name = slot.replaceAll("[^A-Za-z0-9._-]", "_");
+            return writeGallery(act.getApplicationContext(), name, dataUrl);
+        } catch (Throwable t) {
+            return false;
         }
     }
 
     /** API 29+ 才写：更低的版本要 WRITE_EXTERNAL_STORAGE，为一张照片要权限不值当。 */
-    private static void writeGallery(Context ctx, String name, String dataUrl) {
-        if (Build.VERSION.SDK_INT < 29) return;
+    private static boolean writeGallery(Context ctx, String name, String dataUrl) {
+        if (Build.VERSION.SDK_INT < 29) return false;
         OutputStream os = null;
+        Uri uri = null;
         try {
             int comma = dataUrl.indexOf(',');
             String body = comma >= 0 ? dataUrl.substring(comma + 1) : dataUrl;
             byte[] bytes = Base64.decode(body, Base64.DEFAULT);
-            if (bytes == null || bytes.length == 0) return;
+            if (bytes == null || bytes.length == 0) return false;
             /* 新增时是 JPEG，回填存量时是 ImgStore 里的 WebP，按前缀认，别写错扩展名 */
             String mime = "image/jpeg";
             String ext = ".jpg";
@@ -416,23 +415,219 @@ public class NativeBridge {
             v.put(MediaStore.Images.Media.MIME_TYPE, mime);
             v.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/意");
             v.put(MediaStore.Images.Media.IS_PENDING, 1);
-            Uri uri = ctx.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
-            if (uri == null) return;
+            uri = ctx.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+            if (uri == null) return false;
             os = ctx.getContentResolver().openOutputStream(uri);
-            if (os == null) return;
+            if (os == null) return false;
             os.write(bytes);
             os.flush();
             os.close();
             os = null;
             ContentValues done = new ContentValues();
             done.put(MediaStore.Images.Media.IS_PENDING, 0);
+            /* 走到这里就算成功。别拿 update() 的返回值当判据 —— 有些机型清 pending 回 0，
+               那会被当成失败，于是前端不记账、下次回填再插一条重复的 */
             ctx.getContentResolver().update(uri, done, null, null);
-        } catch (Exception ignored) {
+            return true;
+        } catch (Throwable t) {
+            /* 半路失败：把那条挂着 IS_PENDING=1、谁都看不见的记录删掉，
+               别在相册里留一个「文件管理器显示空目录」的幽灵 */
+            try {
+                if (uri != null) ctx.getContentResolver().delete(uri, null, null);
+            } catch (Throwable ignored) {
+            }
+            return false;
         } finally {
             try {
                 if (os != null) os.close();
             } catch (Exception ignored) {
             }
+        }
+    }
+
+    /* ---------------- 体验原图包（.zip）：整包导出 / 整包导入 ---------------- */
+    /* 原图不进 JSON 备份（每张 200–400KB，日常同步会把免费额度吃光），换机时又确实需要。
+       折中办法：单独打一个 zip，走系统分享面板发到新手机，新机先还原数据再导入 —— 
+       两边靠「文件名 = IndexedDB 槽位名」配对，不需要任何额外的对应表。 */
+
+    /** 正在打包的临时目录（getCacheDir/expzip）。 */
+    private java.io.File expZipDir;
+
+    /** 开始打包：清掉上一次的半成品。 */
+    @JavascriptInterface
+    public String expZipBegin() {
+        try {
+            java.io.File base = new java.io.File(act.getCacheDir(), "expzip");
+            delTree(base);
+            if (!base.isDirectory() && !base.mkdirs()) return fail("建不了临时目录");
+            expZipDir = base;
+            return "{\"ok\":true}";
+        } catch (Throwable t) {
+            return fail("建不了临时目录");
+        }
+    }
+
+    /** 塞一张图进包。JS 逐张调，返回 false 表示这张没写进去（调用方跳过它）。 */
+    @JavascriptInterface
+    public boolean expZipAdd(String slot, String dataUrl) {
+        java.io.FileOutputStream fo = null;
+        try {
+            if (expZipDir == null || slot == null || dataUrl == null || dataUrl.length() < 32) return false;
+            int comma = dataUrl.indexOf(',');
+            String body = comma >= 0 ? dataUrl.substring(comma + 1) : dataUrl;
+            byte[] bytes = Base64.decode(body, Base64.DEFAULT);
+            if (bytes == null || bytes.length == 0) return false;
+            String ext = dataUrl.startsWith("data:image/webp") ? ".webp"
+                    : dataUrl.startsWith("data:image/png") ? ".png" : ".jpg";
+            String name = slot.replaceAll("[^A-Za-z0-9._-]", "_") + ext;
+            fo = new java.io.FileOutputStream(new java.io.File(expZipDir, name));
+            fo.write(bytes);
+            fo.flush();
+            fo.close();
+            fo = null;
+            return true;
+        } catch (Throwable t) {
+            return false;
+        } finally {
+            try {
+                if (fo != null) fo.close();
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    /** 收尾：写 manifest、打成 zip 放缓存，然后在主线程弹系统分享面板。 */
+    @JavascriptInterface
+    public String expZipFinish(String manifestJson) {
+        java.io.FileOutputStream fo = null;
+        java.util.zip.ZipOutputStream zo = null;
+        try {
+            if (expZipDir == null || !expZipDir.isDirectory()) return fail("没有正在打包的内容");
+            fo = new java.io.FileOutputStream(new java.io.File(expZipDir, "manifest.json"));
+            fo.write((manifestJson == null ? "{}" : manifestJson).getBytes("UTF-8"));
+            fo.flush();
+            fo.close();
+            fo = null;
+
+            java.io.File[] fs = expZipDir.listFiles();
+            if (fs == null || fs.length <= 1) return fail("没有可打包的图片");
+
+            java.io.File outDir = new java.io.File(act.getCacheDir(), "share");
+            if (!outDir.isDirectory() && !outDir.mkdirs()) return fail("建不了输出目录");
+            String stamp = new java.text.SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(new java.util.Date());
+            final java.io.File zip = new java.io.File(outDir, "意原图-" + stamp + ".zip");
+
+            int n = 0;
+            zo = new java.util.zip.ZipOutputStream(
+                    new java.io.BufferedOutputStream(new java.io.FileOutputStream(zip)));
+            for (java.io.File f : fs) {
+                if (f == null || !f.isFile()) continue;
+                if (!"manifest.json".equals(f.getName())) n++;
+                zo.putNextEntry(new java.util.zip.ZipEntry(f.getName()));
+                java.io.FileInputStream fi = null;
+                try {
+                    fi = new java.io.FileInputStream(f);
+                    byte[] buf = new byte[16384];
+                    int r;
+                    while ((r = fi.read(buf)) > 0) zo.write(buf, 0, r);
+                } finally {
+                    try {
+                        if (fi != null) fi.close();
+                    } catch (Throwable ignored) {
+                    }
+                }
+                zo.closeEntry();
+            }
+            zo.close();
+            zo = null;
+
+            final long bytes = zip.length();
+            /* 中间那一堆散图没用了，打包完就删，别让 30MB 临时文件一直躺在缓存里 */
+            delTree(expZipDir);
+            expZipDir = null;
+            new Handler(Looper.getMainLooper()).post(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        act.shareFile(zip, "application/zip");
+                    } catch (Throwable ignored) {
+                    }
+                }
+            });
+            return new JSONObject().put("ok", true)
+                    .put("name", zip.getName())
+                    .put("count", n)
+                    .put("bytes", bytes).toString();
+        } catch (Throwable t) {
+            return fail("打包失败：" + t.getMessage());
+        } finally {
+            try {
+                if (fo != null) fo.close();
+            } catch (Throwable ignored) {
+            }
+            try {
+                if (zo != null) zo.close();
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    /** 选一个原图包导回来。逐张按文件名（=槽位名）回传，复用「相册找回」那条回调。 */
+    @JavascriptInterface
+    public void expZipImport() {
+        try {
+            act.startExpZipImport();
+        } catch (Throwable t) {
+            act.pushGalleryDone(0, "打不开选择器");
+        }
+    }
+
+    /** 把一段文本存成真文件并弹分享（JSON 备份用，替掉「复制到备忘录再存 .json」）。 */
+    @JavascriptInterface
+    public String saveTextFile(String name, String text) {
+        java.io.FileOutputStream fo = null;
+        try {
+            String nm = (name == null || name.trim().isEmpty())
+                    ? "backup.json" : name.replaceAll("[^A-Za-z0-9._-]", "_");
+            java.io.File outDir = new java.io.File(act.getCacheDir(), "share");
+            if (!outDir.isDirectory() && !outDir.mkdirs()) return fail("建不了输出目录");
+            final java.io.File f = new java.io.File(outDir, nm);
+            fo = new java.io.FileOutputStream(f);
+            fo.write((text == null ? "" : text).getBytes("UTF-8"));
+            fo.flush();
+            fo.close();
+            fo = null;
+            final String mime = nm.toLowerCase(Locale.ROOT).endsWith(".json")
+                    ? "application/json" : "text/plain";
+            new Handler(Looper.getMainLooper()).post(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        act.shareFile(f, mime);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            });
+            return new JSONObject().put("ok", true).put("name", f.getName()).put("bytes", f.length()).toString();
+        } catch (Throwable t) {
+            return fail("写文件失败");
+        } finally {
+            try {
+                if (fo != null) fo.close();
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    private static void delTree(java.io.File f) {
+        try {
+            if (f == null || !f.exists()) return;
+            java.io.File[] kids = f.listFiles();
+            if (kids != null) {
+                for (java.io.File k : kids) delTree(k);
+            }
+            f.delete();
+        } catch (Throwable ignored) {
         }
     }
 
@@ -443,6 +638,46 @@ public class NativeBridge {
             act.startExpPhotoPick();
         } catch (Exception e) {
             act.pushGalleryDone(0, "打不开选择器");
+        }
+    }
+
+    /* ---- 相册自动找回：换机后不用手点，自己扫 Pictures/意/ 按槽位名归位 ---- */
+
+    /** 读相册的权限给没给。给过一次之后就一直有效，换机回来不用再问。 */
+    @JavascriptInterface
+    public boolean hasGalleryPerm() {
+        try {
+            return act.hasGalleryPerm();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** 申请读相册权限，结果回调 window.__onGalleryPerm(ok)。 */
+    @JavascriptInterface
+    public void requestGalleryPerm() {
+        try {
+            act.requestGalleryPerm();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** 只补名单里缺的那些槽位，避免把几百张图全读一遍。结果仍走 __onGalleryItem/__onGalleryDone。 */
+    @JavascriptInterface
+    public void autoRestorePhotos(String slotListJson) {
+        try {
+            act.autoRestorePhotos(slotListJson);
+        } catch (Throwable t) {
+            act.pushGalleryDone(0, "扫描相册失败");
+        }
+    }
+
+    /** 删掉相册里同一张图的旧 .webp 副本（保留 .jpg），弹系统确认框。 */
+    @JavascriptInterface
+    public void cleanGalleryDupes(String slotListJson) {
+        try {
+            act.cleanGalleryDupes(slotListJson);
+        } catch (Throwable ignored) {
         }
     }
 

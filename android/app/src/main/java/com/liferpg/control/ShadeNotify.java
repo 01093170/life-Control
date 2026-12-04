@@ -31,7 +31,7 @@ public class ShadeNotify {
     private static boolean sPosted = false;
     private static boolean sCancelled = false;
 
-    /** 通知栏里那条：剩 42 分钟 / 剩 1 小时 5 分 / 时间到。 */
+    /** 通知栏里那条：只显示纯时长 —— 42分 / 1小时30分 / 0分。多余的字一个不留。 */
     public static void sync(Context ctx, Wallet w) {
         sync(ctx, w, w == null ? 0L : w.balance());
     }
@@ -74,7 +74,7 @@ public class ShadeNotify {
                     : new Notification.Builder(ctx);
             b.setSmallIcon(R.drawable.ic_guard)
                     .setContentTitle(txt)
-                    .setContentText(bal <= 0L ? "去坐一段专注换回来" : "点开回到「意」· 用光会拦住受管应用")
+                    /* 说明性文字全部去掉：下拉通知栏只剩「1小时30分」一行，越静越好。 */
                     .setOngoing(true)
                     .setAutoCancel(false)
                     .setOnlyAlertOnce(true)
@@ -139,13 +139,15 @@ public class ShadeNotify {
 
     /** 只显示「还剩多少」，不显示「已经用了多少」，扫一眼就能读完。 */
     public static String label(long ms) {
-        if (ms <= 0L) return "时间到 · 去坐一段";
+        /* 只给数字：90 分钟就是「1小时30分」，不带「剩」「还剩」这类前缀，
+           也不写「不足 1 分钟」这种长句——通知栏一行看完。 */
+        if (ms <= 0L) return "0分";
         long min = ms / 60000L;
-        if (min <= 0L) return "剩不足 1 分钟";
+        if (min <= 0L) return "<1分";
         if (min >= 60L) {
             long h = min / 60L, m = min % 60L;
-            return m == 0L ? ("剩 " + h + " 小时") : ("剩 " + h + " 小时 " + m + " 分");
+            return m == 0L ? (h + "小时") : (h + "小时" + m + "分");
         }
-        return "剩 " + min + " 分钟";
+        return min + "分";
     }
 }
