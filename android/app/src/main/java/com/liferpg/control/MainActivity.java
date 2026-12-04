@@ -104,6 +104,7 @@ public class MainActivity extends BridgeActivity {
             AppWatcher watcher = GuardState.watcher();
             if (watcher != null) watcher.refreshShadeNotify();
         }
+        if (code == REQ_GAL_PERM) pushGalleryPerm(hasGalleryPerm());
     }
 
     private void applySafeArea(int top, int bottom) {
@@ -156,12 +157,6 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-    @Override
-    public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
-        super.onRequestPermissionsResult(req, perms, res);
-        if (req != REQ_GAL_PERM) return;
-        pushGalleryPerm(hasGalleryPerm());
-    }
 
     private void pushGalleryPerm(boolean ok) {
         final String js = "try{window.__onGalleryPerm&&window.__onGalleryPerm(" + ok + ");}catch(e){}";
@@ -423,7 +418,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     /* ---------------- 体验原图包：导入 .zip ---------------- */
-    private static final int REQ_EXP_ZIP = 9204;
+    private static final int REQ_EXP_ZIP = 9206;
     /** 单张解压上限：正常一张 1600px JPEG 也就几百 KB，超过 12MB 说明不是这个包。 */
     private static final int ZIP_ENTRY_MAX = 12 * 1024 * 1024;
 
