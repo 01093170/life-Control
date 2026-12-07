@@ -812,6 +812,26 @@ body[data-theme="dark"] #page-diary{--dy-solid:#1a1815}
 .ck-d.l6{background:rgb(var(--violet-rgb)/.92);color:var(--accent-ink)}
 .ck-d.l7{background:var(--gold);color:var(--accent-ink);font-weight:700}
 .ck-d.today{box-shadow:inset 0 0 0 1.5px var(--accent)}
+/* 点某一天：外圈标出选中，下面展开当天总时长与各技能的占比 */
+.ck-d[data-k]{border:0;padding:0;font-family:inherit;-webkit-appearance:none;appearance:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ck-d[data-k]:active{opacity:.82}
+.ck-d.sel{box-shadow:0 0 0 2px var(--accent),0 0 0 5px rgb(var(--accent-rgb)/.16)}
+.ck-day{margin-top:15px;padding-top:13px;border-top:1px solid var(--line);animation:ckDayIn .18s ease}
+@keyframes ckDayIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.ck-day-h{display:flex;align-items:baseline;gap:8px;margin-bottom:11px}
+.ck-day-h b{font-size:var(--fs-13);font-weight:700}
+.ck-day-h span{margin-left:auto;font-size:var(--fs-11);color:var(--sub);font-variant-numeric:tabular-nums}
+.ckd-row{margin-bottom:12px}
+.ckd-row:last-child{margin-bottom:2px}
+.ckd-top{display:flex;align-items:center;gap:6px;font-size:var(--fs-12)}
+.ckd-dot{width:8px;height:8px;border-radius:50%;flex:none}
+.ckd-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ckd-val{flex:none;font-size:var(--fs-11);color:var(--sub);font-variant-numeric:tabular-nums}
+.ckd-val i{font-style:normal;font-weight:700;color:var(--accent);margin-left:6px}
+.ckd-bar{height:6px;border-radius:999px;background:var(--card2);overflow:hidden;margin-top:5px}
+.ckd-bar i{display:block;height:100%;border-radius:999px;min-width:2px}
+.ck-day-empty{font-size:var(--fs-12);color:var(--sub);line-height:1.7}
+.ck-day-tip{margin-top:10px;font-size:var(--fs-11);color:var(--sub);opacity:.85}
 .ck-note{margin-top:15px;font-size:var(--fs-11);color:var(--sub);line-height:1.75}
 @media (min-width:768px){
   .ck-overlay{align-items:center;padding:24px}
@@ -4465,6 +4485,7 @@ function ckMonthShift(d){
   const cur = new Date(now.getFullYear(), now.getMonth(), 1);
   if(base > cur) return;
   ckSheetYM = base.getFullYear()+'-'+String(base.getMonth()+1).padStart(2,'0');
+  ckDayPick = '';            /* 换月了，上个月的选中的那天不该留着 */
   const b=document.getElementById('ckBody');
   if(b) b.innerHTML = ckSheetHTML(ckSheetSk ? findSkill(ckSheetSk) : null);
 }
@@ -4473,6 +4494,7 @@ function openFocusStats(skId){
   const sk = skId ? findSkill(skId) : null;
   ckSheetSk = sk ? String(sk.id) : '';
   ckSheetYM = null;          // 每次打开先回到本月
+  ckDayPick = '';            // 也不带着上次选中的那天
   const t=document.getElementById('ckTitle');
   if(t) t.textContent = sk ? sk.name+' · 专注时长' : '专注时长';
   const b=document.getElementById('ckBody');
@@ -4492,6 +4514,80 @@ function ckHeatLvl(ms){
   if(m<180) return 5;
   if(m<240) return 6;
   return 7;
+}
+/* ---- 点某一天：当天总时长 + 各技能的时长占比 ----
+   sk 有值 = 从技能详情进来，只关心这一个技能；无值 = 全技能合账。
+   ckDayPick 是当前选中的 'YYYY-MM-DD'，空串=没选。 */
+var ckDayPick = '';
+function ckDaySkills(key){
+  const out = [];
+  ((state && state.skills) || []).forEach(function(sk){
+    if(!sk || !sk.id) return;
+    const n = Math.max(0, Number((skCk(sk).log || {})[key]) || 0);
+    if(n > 0) out.push({sk:sk, ms:n});
+  });
+  out.sort(function(a,b){ return b.ms - a.ms; });
+  return out;
+}
+function ckDayHTML(key, sk){
+  if(!key) return '';
+  const y=+key.slice(0,4), mo=+key.slice(5,7)-1, dd=+key.slice(8,10);
+  const dt=new Date(y, mo, dd);
+  const wd=['周日','周一','周二','周三','周四','周五','周六'][dt.getDay()];
+  const dayLabel=(mo+1)+' 月 '+dd+' 日';
+  const lvl = s => clamp(num(s && s.level)||1, 1, 5);
+
+  if(sk){
+    const ms = Math.max(0, Number((skCk(sk).log || {})[key]) || 0);
+    const head = '<div class="ck-day-h"><b>' + dayLabel + '</b><span>' + wd + ' · 共 ' + ckFmtFocus(ms) + '</span></div>';
+    if(ms <= 0) return '<div class="ck-day">' + head + '<div class="ck-day-empty">这天「' + esc(sk.name||'') + '」没有专注记录。</div></div>';
+    const col = skillColor(sk, lvl(sk));
+    return '<div class="ck-day">' + head
+      + '<div class="ckd-row"><div class="ckd-top"><span class="ckd-dot" style="background:' + col + '"></span>'
+      + '<span class="ckd-nm">' + esc(sk.name||'未命名') + '</span>'
+      + '<span class="ckd-val">' + ckFmtFocus(ms) + '<i>100%</i></span></div>'
+      + '<div class="ckd-bar"><i style="width:100%;background:' + col + '"></i></div></div>'
+      + '</div>';
+  }
+
+  const list = ckDaySkills(key);
+  const got = list.reduce(function(a,b){ return a + b.ms; }, 0);
+  /* 当天总数以全局日账本为准；理论上两边同步写，取大的那个兜底异常数据 */
+  const total = Math.max(Math.max(0, Number((state.focusLog || {})[key]) || 0), got);
+  const head = '<div class="ck-day-h"><b>' + dayLabel + '</b><span>' + wd + ' · 共 ' + ckFmtFocus(total) + '</span></div>';
+  if(total <= 0) return '<div class="ck-day">' + head + '<div class="ck-day-empty">这天没有专注记录。</div></div>';
+
+  const row = function(ms, name, col, extra){
+    const pct = Math.round(ms / total * 100);
+    return '<div class="ckd-row"><div class="ckd-top">'
+      + '<span class="ckd-dot" style="background:' + col + '"></span>'
+      + '<span class="ckd-nm">' + esc(name) + '</span>'
+      + '<span class="ckd-val">' + ckFmtFocus(ms) + '<i>' + pct + '%</i></span></div>'
+      + '<div class="ckd-bar"><i style="width:' + clamp(pct,0,100) + '%;background:' + col + '"></i></div></div>'
+      + (extra || '');
+  };
+  let rows = '';
+  list.forEach(function(it){
+    rows += row(it.ms, it.sk.name || '未命名', skillColor(it.sk, lvl(it.sk)));
+  });
+  /* 旧账只有全局总数、拆不到技能：如实标一行「未归属」，别让百分比加起来不到 100 还看不出原因 */
+  const rest = total - got;
+  if(rest > 60000) rows += row(rest, '未归属技能', 'var(--sub)');
+
+  return '<div class="ck-day">' + head + rows
+    + '<div class="ck-day-tip">按当天每段专注的实际归属统计；再点一次日期可收起</div></div>';
+}
+function ckPickDay(key){
+  ckDayPick = (ckDayPick === key) ? '' : key;
+  /* 只刷选中圈和新卡片：整页重画会把滚动位置和翻月状态一起抖掉 */
+  const heat = document.getElementById('ckHeat');
+  if(heat){
+    [].forEach.call(heat.querySelectorAll('.ck-d[data-k]'), function(el){
+      el.classList.toggle('sel', el.getAttribute('data-k') === ckDayPick);
+    });
+  }
+  const box = document.getElementById('ckDayCard');
+  if(box) box.innerHTML = ckDayHTML(ckDayPick, ckSheetSk ? findSkill(ckSheetSk) : null);
 }
 function ckSheetHTML(sk){
   const log = normalizeFocusLog(sk ? skCk(sk).log : state.focusLog);
@@ -4525,7 +4621,10 @@ function ckSheetHTML(sk){
   for(let i=0;i<lead;i++) cells+='<div class="ck-d b"></div>';
   for(let d=1; d<=lastDay; d++){
     const k=ym+'-'+pad2(d), v=log[k]||0, lv=ckHeatLvl(v);
-    cells+=`<div class="ck-d${lv?' l'+lv:''}${k===todayKey?' today':''}" title="${k} · ${Math.round(v/60000)} 分钟">${d}</div>`;
+    const mm=Math.round(v/60000);
+    cells+=`<button type="button" class="ck-d${lv?' l'+lv:''}${k===todayKey?' today':''}${k===ckDayPick?' sel':''}"`
+         + ` data-k="${k}" onclick="ckPickDay('${k}')" title="${k} · ${mm} 分钟"`
+         + ` aria-label="${k}，${mm} 分钟，查看当天技能分布">${d}</button>`;
   }
   const hd=['一','二','三','四','五','六','日'].map(x=>`<div class="ck-hd">${x}</div>`).join('');
   const note = !keys.length
@@ -4544,7 +4643,8 @@ function ckSheetHTML(sk){
     </div>
     ${isCur?`<div class="sub" style="margin-top:8px;text-align:center;font-size:var(--fs-11)">今天 ${ckFmtFocus(todayMs)}</div>`:''}
     <div class="ck-sec"><b>${mo+1} 月</b><small>${daysWith?daysWith+' 天有专注':'这个月还没记录'}</small></div>
-    <div class="ck-heat">${hd}${cells}</div>
+    <div class="ck-heat" id="ckHeat">${hd}${cells}</div>
+    <div id="ckDayCard">${ckDayHTML(ckDayPick, sk)}</div>
     <div class="ck-note">累计 ${ckFmtFocus(total)} · ${note}</div>`;
 }
 /* 桌面端顺手：Esc 收掉明细（手机上走返回键 / 点空白） */
@@ -5063,7 +5163,7 @@ function renderLevelDetail(){
         ? `<div class="sub" style="margin-top:8px">已是最高等级 · 无需再设升级时长</div>`
         : `<div class="lv-need-row">
             <span>升到下一级需专注</span>
-            <input type="number" min="0.5" max="160" step="0.5" inputmode="decimal" value="${lvHours(sk)}" onchange="setLvNeed(this.value)">
+            <input type="number" min="0.5" max="9999" step="0.5" inputmode="decimal" value="${lvHours(sk)}" onchange="setLvNeed(this.value)">
             <span>小时</span>
           </div>
           <div class="sub" style="margin-top:6px;font-size:var(--fs-11)">按专注结算的时长累计，打卡次数不再决定升级</div>`}
@@ -5121,10 +5221,11 @@ function saveLvRich(key, el){
    底层 lv.min 仍存分钟：升级判断、进度百分比、老数据全都不用动。
    m/60 保留一位小数，2.5 不会显示成 2.4999 */
 function lvHours(sk){ return Math.round(lvMin(sk)/6)/10; }
+/* 上限 9999 小时（四位数）：分钟侧 599940 仍在安全整数范围内，随便填不会溢出 */
 function setLvNeed(val){
   const sk = findSkill(editing.skillId);
   if(!sk) return;
-  const h = clamp(Math.round(num(val)*10)/10, 0.5, 160);
+  const h = clamp(Math.round(num(val)*10)/10, 0.5, 9999);
   sk.levels[clamp(sk.level,1,5)-1].min = Math.max(1, Math.round(h*60));
   touchSkill(sk); save(); renderSkillPage(); renderLevelDetail();
 }
@@ -10133,6 +10234,10 @@ if(location.search.indexOf('selftest')>=0){
     ok('整小时也填得进去（3 小时 = 180 分钟）', lvMin(xk)===180 && lvHours(xk)===3);
     setLvNeed('0.1');
     ok('过小的值夹到 0.5 小时（30 分钟）', lvMin(xk)===30);
+    setLvNeed('9999');
+    ok('升级门槛上限是四位数 9999 小时', lvMin(xk)===599940 && lvHours(xk)===9999);
+    setLvNeed('20000');
+    ok('填超上限也不会溢出（夹回 9999 小时）', lvMin(xk)===599940 && lvHours(xk)===9999);
     setLvNeed('1.5');
     ok('技能卡改用单一打卡按钮', $('#skillList') && (function(){ goBack(); const h=$('#skillList').innerHTML; return h.indexOf('xp-track')<0 && h.indexOf('sk-check')>=0; })());
     ok('技能卡进度是一条 7px 条（宽度按百分比、颜色按阶段）', (function(){
@@ -10454,6 +10559,51 @@ if(location.search.indexOf('selftest')>=0){
           && killed.indexOf('__dp1')>=0 && killed.indexOf('__dp2_t')>=0;
     })());
 
+    /* 点某天：造一天两技能的数据，下面几条断言共用 */
+    const __dp = (function(){
+      const a = state.skills[0]; if(!a) return null;
+      const t = todayStr();
+      const b = {id:'__dk', name:'跑步', level:2, tone:1, levels:blankLevels(), checkins:0};
+      const oldLog = state.focusLog, oldCk = a.ck;
+      /* 别的技能当天可能也留了几段（前面的断言造的），先摘掉，占比才能算准 */
+      const saved = [];
+      state.skills.forEach(function(s){
+        if(s && s.ck && s.ck.log && Object.prototype.hasOwnProperty.call(s.ck.log, t)){
+          saved.push({sk:s, v:s.ck.log[t]});
+          delete s.ck.log[t];
+        }
+      });
+      state.skills.push(b);
+      state.focusLog = {}; state.focusLog[t] = 100*60000;
+      a.ck = {total:1, days:[t], focusMs:60*60000, log:{}}; a.ck.log[t] = 60*60000;
+      b.ck = {total:1, days:[t], focusMs:40*60000, log:{}}; b.ck.log[t] = 40*60000;
+      openFocusStats('');
+      ckPickDay(t);
+      return {a:a, t:t, oldLog:oldLog, oldCk:oldCk, saved:saved, html:document.getElementById('ckDayCard').innerHTML};
+    })();
+    ok('点某一天：顶部是当天总时长', !!__dp && __dp.html.indexOf('共 1<i>时</i>40<i>分</i>')>=0);
+    ok('当天技能占比：60% / 40%，按占比从大到小', !!__dp
+      && __dp.html.indexOf('60%')>=0 && __dp.html.indexOf('40%')>=0
+      && __dp.html.indexOf('钢琴') < __dp.html.indexOf('跑步'));
+    ok('选中的那天带外圈', !!document.querySelector('#ckHeat .ck-d.sel'));
+    ok('再点同一天收起', (function(){
+      if(!__dp) return false;
+      ckPickDay(__dp.t);
+      return document.getElementById('ckDayCard').innerHTML===''
+          && !document.querySelector('#ckHeat .ck-d.sel');
+    })());
+    ok('从技能详情进来只看单个技能（100%）', (function(){
+      if(!__dp) return false;
+      openFocusStats(__dp.a.id); ckPickDay(__dp.t);
+      const h=document.getElementById('ckDayCard').innerHTML;
+      const good = h.indexOf('100%')>=0 && h.indexOf('共 1<i>时</i>')>=0 && h.indexOf('跑步')<0;
+      closeFocusStats();
+      state.skills = state.skills.filter(x=>x.id!=='__dk');
+      __dp.saved.forEach(function(o){ if(o.sk && o.sk.ck && o.sk.ck.log) o.sk.ck.log[__dp.t] = o.v; });
+      state.focusLog = __dp.oldLog;
+      __dp.a.ck = __dp.oldCk;
+      return good;
+    })());
     const failed = results.filter(r=>r.indexOf('FAIL')===0);
     document.title = failed.length ? ('SELFTEST_FAIL('+failed.length+') '+failed.join('|'))
                                     : ('SELFTEST_OK('+results.length+'项全部通过)');
