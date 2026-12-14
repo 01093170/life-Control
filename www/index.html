@@ -4653,8 +4653,9 @@ document.addEventListener('keydown', function(e){
   if((e.key==='Escape' || e.keyCode===27) && ckSheetOpen()){ closeFocusStats(); }
 });
 
-/* ---- 修炼打卡 · 经验：xpMs 是当前等级累计专注毫秒，lv.min 是升到下一级所需分钟 ----
-   满 min 不自动升级：等级只在详情页拖滑块时改，攒下的时长一直留着继续涨。 ---- */
+/* ---- 修炼打卡 · 经验：每个等级各存一份累计专注毫秒（levels[i].xpMs），
+   lv.min 是升到下一级所需分钟。满 min 不自动升级：等级只在详情页拖滑块时改；
+   换等级只是换到那个等级自己的账本，谁也不清空谁。 ---- */
 /* 老数据迁移：以前按「打卡次数」记（sk.checkins / lv.need），折成专注时长，
    一次打卡按 30 分钟算，这样历史进度不会一夜清零。 */
 function normalizeSkillXp(sk){
@@ -4674,15 +4675,38 @@ function normalizeSkillXp(sk){
       lv.min = clamp(Math.round(oldN*LV_MIN_PER_CHECK), 10, 3000);
     }
   });
+  /* 每个阶段各一份专注时长。老数据只有一整条 sk.xpMs（当时属于当前等级），
+     第一次跑这里时迁到当时的等级；之后各记各的，互不搬动。 */
+  let hasPerLv = false;
+  (sk.levels||[]).forEach(lv=>{
+    if(!lv) return;
+    if(typeof lv.xpMs === 'number' && isFinite(lv.xpMs)){ hasPerLv = true; lv.xpMs = Math.max(0, lv.xpMs); }
+    else lv.xpMs = 0;
+  });
+  const legacy = (typeof sk.xpMs === 'number' && isFinite(sk.xpMs)) ? Math.max(0, sk.xpMs) : 0;
+  if(!hasPerLv && legacy) lvXpSet(sk, sk.level, legacy);
+  sk.xpMs = lvXp(sk, sk.level);   // 兼容镜像：只反映当前等级的进度，真相在 levels[i].xpMs
   return sk;
 }
 function lvMin(sk){ const lv=sk.levels[clamp(sk.level,1,5)-1]; return Math.max(1, Math.round(num(lv&&lv.min)||DEFAULT_LV_MIN)); }
 function lvNeed(sk){ return lvMin(sk); }          // 老名字留个壳，别让别处的调用炸掉
+/* 某个等级的账本：读 / 写 / 加。传等级而不是「当前」，滑块来回拨也不会串账。 */
+function lvXp(sk, lv){
+  const L = sk && sk.levels && sk.levels[clamp(Math.round(num(lv))||1, 1, 5)-1];
+  return Math.max(0, num(L && L.xpMs));
+}
+function lvXpSet(sk, lv, ms){
+  const L = sk && sk.levels && sk.levels[clamp(Math.round(num(lv))||1, 1, 5)-1];
+  if(!L) return 0;
+  L.xpMs = Math.max(0, Math.round(Number(ms)||0));
+  return L.xpMs;
+}
+function lvXpAdd(sk, lv, ms){ return lvXpSet(sk, lv, lvXp(sk, lv) + Math.max(0, Number(ms)||0)); }
 function xpInfo(sk){
   const max = sk.level>=5;
   const needMin = lvMin(sk);
   /* got 不截到门槛：攒满后接着练的那部分也要看得见（pct 仍然封顶 100） */
-  const got = Math.max(0, Math.round(num(sk.xpMs)/60000));
+  const got = Math.max(0, Math.round(lvXp(sk, sk.level)/60000));
   return { max, needMin, got, pct: max?100:clamp(Math.round(got/needMin*100),0,100) };
 }
 /* 五个修炼阶段各一份进度条颜色：1 绿 · 2 蓝 · 3 紫 · 4 红 · 5 金。
@@ -4707,12 +4731,13 @@ function fmtMinCN(n){
   const h = Math.floor(m/60), r = m%60;
   return r ? (h + '小时' + r + '分') : (h + '小时');
 }
-/* 专注结算时喂经验：只累计，不自动升级。
-   满了以后等级不动，多出来的时长继续留在本级（进度条封顶、数字照涨），
+/* 专注结算时喂经验：写进「这一段所属等级」自己的账本，只累计、不自动升级。
+   满了以后等级不动，多出来的时长继续留在该级（进度条封顶、数字照涨），
    什么时候升由自己在「当前等级」滑块上决定。 */
 function addFocusXp(sk, ms){
   if(!sk || sk.level>=5) return 0;
-  sk.xpMs = Math.max(0, num(sk.xpMs)) + Math.max(0, Number(ms)||0);
+  lvXpAdd(sk, sk.level, ms);
+  sk.xpMs = lvXp(sk, sk.level);   // 兼容镜像
   return 0;
 }
 function checkin(id){
@@ -5170,7 +5195,7 @@ function renderLevelDetail(){
             <input type="number" min="0.5" max="9999" step="0.5" inputmode="decimal" value="${lvHours(sk)}" onchange="setLvNeed(this.value)">
             <span>小时</span>
           </div>
-          <div class="sub" style="margin-top:6px;font-size:var(--fs-11)">攒满后拖上面的滑块升级 · 已经攒下的时长不会清零</div>`}
+          <div class="sub" style="margin-top:6px;font-size:var(--fs-11)">每级各记各的时长 · 拖滑块换级不会清空任何一级</div>`}
     </div>
     <div class="lv-danger-zone"><button class="lv-del" onclick="deleteSkill('${sk.id}')">删除这个技能</button></div>`;
   expHydrate($('#view-level-detail'));
@@ -5261,10 +5286,11 @@ function onLvSlider(val){
   editing.lv = nv;
   if(nv !== old) levelEditState = {text:'view', hint:'view'};
   touchSkill(sk);
-  /* 只换等级，不动已经攒下的专注时长和打卡次数：
-     往上调、往下调、拨回原级都不清零，xpMs 原样留着继续累计 */
+  /* 只换等级，账本不搬：每个等级各存一份专注时长，
+     拖到哪级就显示哪级自己攒的（没练过就是 0），拨回去原来的还在 */
   if(nv !== sk.level){
     sk.level = nv;
+    sk.xpMs = lvXp(sk, sk.level);   // 兼容镜像跟着当前等级走
     save();
     if(nv === 5) celebrateMaster(sk);
     else if(nv > old) toast('「'+sk.name+'」→ Lv.'+nv+' '+LEVEL_NAMES[nv-1]);
@@ -10226,16 +10252,30 @@ if(location.search.indexOf('selftest')>=0){
     ok('专注没走完时不能重复打卡', xk.level===1 && xk.checkins===1);
     Yi.giveUp();                       // 放弃这一段，模拟"专注结束"
     ckFocusAdd(30*60000, xk.id);
-    ok('专注没攒满不升级', xk.level===1 && Math.round(xk.xpMs/60000)===30);
+    ok('专注没攒满不升级', xk.level===1 && Math.round(lvXp(xk,1)/60000)===30);
     ckFocusAdd(20*60000, xk.id);
-    ok('专注攒满也不自动升级，时长继续累计', xk.level===1 && Math.round(xk.xpMs/60000)===50);
+    ok('专注攒满也不自动升级，时长继续累计', xk.level===1 && Math.round(lvXp(xk,1)/60000)===50);
     ckFocusAdd(10*60000, xk.id);
     ok('满格后接着练，时长照涨、进度封顶 100%', (function(){ const x=xpInfo(xk); return x.got===60 && x.needMin===50 && x.pct===100; })());
-    ok('拖滑块升级不清空已攒的专注时长', (function(){
+    ok('拖滑块升级只换到那级自己的账本（Lv.2 从 0 开始）', (function(){
       editing={skillId:xk.id, lv:1}; onLvSlider('2');
-      return xk.level===2 && Math.round(xk.xpMs/60000)===60;
+      const x=xpInfo(xk);
+      return xk.level===2 && x.got===0 && Math.round(lvXp(xk,1)/60000)===60;
     })());
-    ok('拨回原级同样不清空', (function(){ onLvSlider('1'); return xk.level===1 && Math.round(xk.xpMs/60000)===60; })());
+    ok('在新等级练的时长只记在新等级', (function(){
+      ckFocusAdd(20*60000, xk.id);
+      return xk.level===2 && Math.round(lvXp(xk,2)/60000)===20 && Math.round(lvXp(xk,1)/60000)===60;
+    })());
+    ok('拨回原级看到的是原级自己攒的时长', (function(){
+      onLvSlider('1');
+      const x=xpInfo(xk);
+      return xk.level===1 && x.got===60 && Math.round(lvXp(xk,2)/60000)===20;
+    })());
+    ok('老数据那一整条 xpMs 迁进当时的等级', (function(){
+      const old={id:'__mig',name:'老账',level:3,checkins:0,tone:0,xpMs:90*60000,levels:blankLevels()};
+      normalizeSkillXp(old);
+      return lvXp(old,3)===90*60000 && lvXp(old,1)===0 && lvXp(old,2)===0;
+    })());
     setLvNeed('1.5');
     ok('升级门槛按小时编辑（1.5 小时 = 90 分钟）', lvMin(xk)===90 && lvHours(xk)===1.5);
     setLvNeed('3');
