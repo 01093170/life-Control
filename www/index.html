@@ -3693,8 +3693,12 @@ const Yi = (function(){
     try{ if(typeof ckFocusAdd==='function') ckFocusAdd(focused, skId); }catch(e){}
     stopTick();
     closeOverlay(); refresh();
-    const lvl = window.__focusLvl; window.__focusLvl = null;
-    const note = lvl ? ('「'+lvl.name+'」升到 Lv.'+lvl.lv+' '+LEVEL_NAMES[lvl.lv-1]) : '';
+    /* 结算完立刻重画技能页：refresh() 只刷「剩余时间」卡和「意」页，
+       技能卡上的「专注 X / Y」和顶部「累计专注」不会自己更新，
+       不重画就得切页才看得到新数字（看起来像没同步） */
+    try{ if(typeof refreshSkillList==='function') refreshSkillList(); }catch(e){}
+    /* 升级改成手动（详情里拖滑块），结算不会再带升级提示；note 恒为空，留着接口不动 */
+    const note = '';
     if(quiet) toast((mode==='ratio'?'上一段已结束':'上一段已走满')+' · 剩余时间 +'+gain+' 分钟'+(note?(' · '+note):''));
     else showReward(gain, note);
   }
@@ -4349,6 +4353,7 @@ document.addEventListener('visibilitychange', function(){
   if(!document.hidden){
     try{ Yi.tick(); }catch(e){}          // 后台被挂起的计时，回前台立刻补结算
     try{ renderRewardCard(); }catch(e){}
+    try{ refreshSkillList(); }catch(e){}
   }
 });
 
@@ -4441,15 +4446,11 @@ function ckFocusAdd(ms, skId){
   if(sk) st.log = focusLogAdd(st.log, m);
   state.focusLog = focusLogAdd(state.focusLog, m);
   save();
-  /* 升级看的是「专注了多少分钟」：这一段结算完就喂进当前等级的经验，
-     一次长专注可能连升两级；升到大师的留给奖励层关掉之后再放庆祝 */
+  /* 结算完把这一段喂进该技能本级的累计时长。不自动升级：
+     攒满只代表够格了，升不升、什么时候升，由详情里的滑块决定 */
   if(sk){
-    const up = addFocusXp(sk, m);
-    if(up){
-      save();
-      window.__focusLvl = {id:sk.id, name:sk.name, lv:sk.level};
-      if(sk.level>=5) window.__celPending = sk.id;
-    }
+    addFocusXp(sk, m);
+    save();            // xpMs 唯一的进度来源，不管够没够门槛都要落盘
   }
 }
 function ckFmtFocus(ms){
@@ -4652,7 +4653,8 @@ document.addEventListener('keydown', function(e){
   if((e.key==='Escape' || e.keyCode===27) && ckSheetOpen()){ closeFocusStats(); }
 });
 
-/* ---- 修炼打卡 · 经验：xpMs 是当前等级累计专注毫秒，lv.min 是升到下一级所需分钟；满 min 自动升级 ---- */
+/* ---- 修炼打卡 · 经验：xpMs 是当前等级累计专注毫秒，lv.min 是升到下一级所需分钟 ----
+   满 min 不自动升级：等级只在详情页拖滑块时改，攒下的时长一直留着继续涨。 ---- */
 /* 老数据迁移：以前按「打卡次数」记（sk.checkins / lv.need），折成专注时长，
    一次打卡按 30 分钟算，这样历史进度不会一夜清零。 */
 function normalizeSkillXp(sk){
@@ -4679,8 +4681,9 @@ function lvNeed(sk){ return lvMin(sk); }          // 老名字留个壳，别让
 function xpInfo(sk){
   const max = sk.level>=5;
   const needMin = lvMin(sk);
+  /* got 不截到门槛：攒满后接着练的那部分也要看得见（pct 仍然封顶 100） */
   const got = Math.max(0, Math.round(num(sk.xpMs)/60000));
-  return { max, needMin, got: Math.min(got, needMin), pct: max?100:clamp(Math.round(got/needMin*100),0,100) };
+  return { max, needMin, got, pct: max?100:clamp(Math.round(got/needMin*100),0,100) };
 }
 /* 五个修炼阶段各一份进度条颜色：1 绿 · 2 蓝 · 3 紫 · 4 红 · 5 金。
    颜色走主题变量（暗色/纸色会各自调暗调亮），所以这里只给变量名不给色值。 */
@@ -4704,20 +4707,13 @@ function fmtMinCN(n){
   const h = Math.floor(m/60), r = m%60;
   return r ? (h + '小时' + r + '分') : (h + '小时');
 }
-/* 专注结算时喂经验：够阈值就连升（一次长专注可能跨两级），返回是否有升级 */
+/* 专注结算时喂经验：只累计，不自动升级。
+   满了以后等级不动，多出来的时长继续留在本级（进度条封顶、数字照涨），
+   什么时候升由自己在「当前等级」滑块上决定。 */
 function addFocusXp(sk, ms){
   if(!sk || sk.level>=5) return 0;
   sk.xpMs = Math.max(0, num(sk.xpMs)) + Math.max(0, Number(ms)||0);
-  let up = 0, guard = 0;
-  while(sk.level<5 && guard++<10){
-    const needMin = lvMin(sk);
-    if(sk.xpMs < needMin*60000) break;
-    sk.xpMs -= needMin*60000;
-    sk.level = clamp(sk.level+1,1,5);
-    up++;
-  }
-  if(sk.level>=5) sk.xpMs = 0;
-  return up;
+  return 0;
 }
 function checkin(id){
   const sk = findSkill(id); if(!sk) return;
@@ -5013,6 +5009,14 @@ function renderSkillPage(){
   /* 空列表时收起重叠的主操作：空状态卡片里已经有「新建技能」 */
   setFab(!listEl.classList.contains('hidden') && state.skills.length ? openNewSkillModal : null);
 }
+/* 只在技能列表确实露在眼前时重画：专注结算、回到前台这类后台事件都走这里，
+   别在技能详情 / 子页上把列表和右下角「＋」一起重排 */
+function refreshSkillList(){
+  const el = document.getElementById('view-skill-list');
+  if(!el || el.classList.contains('hidden')) return;
+  if(typeof currentPage!=='undefined' && currentPage!=='skill') return;
+  renderSkillPage();
+}
 
 /* ---- 新建技能 ---- */
 function openNewSkillModal(){
@@ -5166,7 +5170,7 @@ function renderLevelDetail(){
             <input type="number" min="0.5" max="9999" step="0.5" inputmode="decimal" value="${lvHours(sk)}" onchange="setLvNeed(this.value)">
             <span>小时</span>
           </div>
-          <div class="sub" style="margin-top:6px;font-size:var(--fs-11)">按专注结算的时长累计，打卡次数不再决定升级</div>`}
+          <div class="sub" style="margin-top:6px;font-size:var(--fs-11)">攒满后拖上面的滑块升级 · 已经攒下的时长不会清零</div>`}
     </div>
     <div class="lv-danger-zone"><button class="lv-del" onclick="deleteSkill('${sk.id}')">删除这个技能</button></div>`;
   expHydrate($('#view-level-detail'));
@@ -5257,16 +5261,13 @@ function onLvSlider(val){
   editing.lv = nv;
   if(nv !== old) levelEditState = {text:'view', hint:'view'};
   touchSkill(sk);
-  const justMastered = nv > sk.level;
-  if(nv > old && justMastered){
+  /* 只换等级，不动已经攒下的专注时长和打卡次数：
+     往上调、往下调、拨回原级都不清零，xpMs 原样留着继续累计 */
+  if(nv !== sk.level){
     sk.level = nv;
-    sk.checkins = 0; sk.xpMs = 0;
     save();
     if(nv === 5) celebrateMaster(sk);
-    else toast('成就达成：'+sk.name+' → '+LEVEL_NAMES[nv-1]);
-  }else if(nv !== sk.level && nv <= sk.level){
-    // 用户直接把滑块当作“修改当前等级”
-    sk.level = nv; sk.checkins = 0; sk.xpMs = 0; save();
+    else if(nv > old) toast('「'+sk.name+'」→ Lv.'+nv+' '+LEVEL_NAMES[nv-1]);
   }
   renderLevelDetail();
 }
@@ -10227,7 +10228,14 @@ if(location.search.indexOf('selftest')>=0){
     ckFocusAdd(30*60000, xk.id);
     ok('专注没攒满不升级', xk.level===1 && Math.round(xk.xpMs/60000)===30);
     ckFocusAdd(20*60000, xk.id);
-    ok('专注时长攒满自动升级并清零', xk.level===2 && xk.xpMs===0);
+    ok('专注攒满也不自动升级，时长继续累计', xk.level===1 && Math.round(xk.xpMs/60000)===50);
+    ckFocusAdd(10*60000, xk.id);
+    ok('满格后接着练，时长照涨、进度封顶 100%', (function(){ const x=xpInfo(xk); return x.got===60 && x.needMin===50 && x.pct===100; })());
+    ok('拖滑块升级不清空已攒的专注时长', (function(){
+      editing={skillId:xk.id, lv:1}; onLvSlider('2');
+      return xk.level===2 && Math.round(xk.xpMs/60000)===60;
+    })());
+    ok('拨回原级同样不清空', (function(){ onLvSlider('1'); return xk.level===1 && Math.round(xk.xpMs/60000)===60; })());
     setLvNeed('1.5');
     ok('升级门槛按小时编辑（1.5 小时 = 90 分钟）', lvMin(xk)===90 && lvHours(xk)===1.5);
     setLvNeed('3');
