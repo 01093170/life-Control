@@ -274,6 +274,46 @@ public class Wallet {
         flush();
     }
 
+    /** 从备份的 reward 段还原：只改出现的字段；apps 只并集（不动本机已有受管应用）。 */
+    public synchronized void restore(JSONObject o) {
+        if (o == null) return;
+        try {
+            if (o.has("balanceMs")) data.put("balanceMs", Math.max(0L, o.optLong("balanceMs", 0L)));
+            if (o.has("earnedMs")) data.put("earnedMs", Math.max(0L, o.optLong("earnedMs", 0L)));
+            if (o.has("usedMs")) data.put("usedMs", Math.max(0L, o.optLong("usedMs", 0L)));
+            if (o.has("rewardMinutes")) data.put("rewardMinutes", Math.max(1, Math.min(600, o.optInt("rewardMinutes", 30))));
+            if (o.has("enforce")) data.put("enforce", o.optBoolean("enforce", true));
+            if (o.has("guardOn")) data.put("guardOn", o.optBoolean("guardOn", true));
+            if (o.has("notify")) data.put("notify", o.optBoolean("notify", true));
+            if (o.has("tickProfile")) {
+                String p = o.optString("tickProfile", "balanced");
+                data.put("tickProfile", ("fast".equals(p) || "saver".equals(p) || "ultra".equals(p)) ? p : "balanced");
+            }
+            JSONArray incoming = o.optJSONArray("apps");
+            if (incoming != null) {
+                JSONArray merged = new JSONArray();
+                java.util.HashSet<String> seen = new java.util.HashSet<String>();
+                for (int pass = 0; pass < 2; pass++) {
+                    JSONArray src = pass == 0 ? apps() : incoming;
+                    for (int i = 0; i < src.length(); i++) {
+                        JSONObject a = src.optJSONObject(i);
+                        if (a == null) continue;
+                        String pkg = a.optString("pkg", "").trim();
+                        if (pkg.length() == 0 || seen.contains(pkg)) continue;
+                        seen.add(pkg);
+                        JSONObject n = new JSONObject();
+                        n.put("pkg", pkg);
+                        n.put("label", a.optString("label", ""));
+                        merged.put(n);
+                    }
+                }
+                data.put("apps", merged);
+            }
+        } catch (Exception ignored) {
+        }
+        flush();
+    }
+
     public synchronized void reset() {
         try {
             data.put("balanceMs", 0L);

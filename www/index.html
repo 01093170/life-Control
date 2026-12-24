@@ -853,20 +853,54 @@ body[data-theme="dark"] #page-diary{--dy-solid:#1a1815}
 .yi-full.yi-cover::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.45),rgba(0,0,0,0) 45%);pointer-events:none}
 .yi-full.yi-cover .yi-pbar{position:relative;z-index:2;width:72%;max-width:420px;height:6px;background:rgba(255,255,255,.34)}
 .yi-full.yi-cover .yi-pbar>i{background:#fff}
-/* 专注页：中间轮换静心提示；时间放在底部、进度条上方；左下暂停 / 右下中断（返回走侧边手势） */
-.fz-quote{position:absolute;left:50%;top:37%;transform:translate(-50%,-50%);width:min(82vw,360px);text-align:center;
-  font-size:var(--fs-17);line-height:2.1;color:rgba(255,255,255,.92);letter-spacing:1px;
-  text-shadow:0 1px 14px rgba(0,0,0,.38);font-family:"Songti SC",SimSun,serif;z-index:2;transition:opacity .45s ease}
-.fz-clock{font-size:var(--fs-32);font-weight:300;color:#fff;letter-spacing:2px;font-variant-numeric:tabular-nums;line-height:1;text-shadow:0 1px 12px rgba(0,0,0,.3)}
-.fz-tag{font-size:var(--fs-11);color:rgba(255,255,255,.62);letter-spacing:3px;text-indent:3px;line-height:1;margin-top:9px}
-/* 按比例是正计时，读数更长（已挣 +12 分），字距收一点 */
+/* 专注页：计时居中（宋体 / 圆盘 / 双行 三套样式可切），静心提示移到进度条上方；左下暂停 / 右下中断 */
+.fz-stage{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.fz-stage .fz-clock{margin:0}
+.fz-tag{font-size:var(--fs-11);color:rgba(255,255,255,.62);letter-spacing:3px;text-indent:3px;line-height:1;margin-top:9px;text-shadow:0 1px 8px rgba(0,0,0,.3)}
 .fz-tag.rt{letter-spacing:.5px;text-indent:0;white-space:nowrap}
-.fz-bottom{position:relative;z-index:3;width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:16px;padding:0 20px}
+.fz-quote{width:min(86vw,350px);margin:0 0 2px;padding:0;text-align:center;font-size:15px;line-height:1.92;letter-spacing:.6px;color:rgba(255,255,255,.9);text-shadow:0 1px 14px rgba(0,0,0,.42);font-family:"Songti SC","Noto Serif SC",SimSun,serif;z-index:2;transition:opacity .45s ease}
+.fz-bottom{position:relative;z-index:3;width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 20px}
 .fz-bottom .yi-pbar{width:100%;max-width:280px;height:3px;background:rgba(255,255,255,.24)}
 .fz-row{display:flex;align-items:center;justify-content:space-between;width:100%}
 .fz-ico{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.26);color:#fff;cursor:pointer;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);transition:transform .15s ease,background .15s ease}
 .fz-ico:active{transform:scale(.93);background:rgba(0,0,0,.52)}
 .fz-ico svg{width:19px;height:19px}
+/* 样式一：宋体书卷（默认）—— 巨字居中，字宽约占屏宽 2/3 以上 */
+.fz-serif .fz-stage .fz-clock{font-family:"Songti SC","STSong","Noto Serif SC",SimSun,serif;font-weight:400;font-size:clamp(72px,30.5vw,200px);letter-spacing:-.005em;line-height:1;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 2px 26px rgba(0,0,0,.42),0 0 26px rgba(255,244,224,.14)}
+.fz-serif .fz-stage .fz-tag{margin-top:18px;font-size:11px;letter-spacing:5px;text-indent:5px;color:rgba(255,255,255,.58)}
+.fz-serif .fz-quote{font-size:16px;letter-spacing:1px;line-height:1.9}
+.fz-serif.fz-long .fz-stage .fz-clock{font-size:clamp(52px,22vw,150px)}
+/* 样式二：圆盘 —— 直径 2/3 屏宽的玻璃盘 + 进度环 */
+.fz-ring .fz-stage{left:50%;right:auto;top:47%;width:min(66vw,420px);height:min(66vw,420px);transform:translate(-50%,-50%);justify-content:center;border-radius:50%;background:radial-gradient(circle at 50% 32%,rgba(255,255,255,.14),rgba(255,255,255,.04) 55%,rgba(0,0,0,.12));box-shadow:0 26px 70px rgba(0,0,0,.26),inset 0 0 0 1px rgba(255,255,255,.07);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.fz-ring .fz-ring-svg{position:absolute;inset:-5%;width:110%;height:110%;pointer-events:none;overflow:visible}
+.fz-ring-svg .trk{fill:none;stroke:rgba(255,255,255,.22);stroke-width:1.15}
+.fz-ring-svg .arc{fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;filter:drop-shadow(0 0 2px rgba(255,255,255,.55));transition:stroke-dashoffset .35s linear}
+.fz-ring .fz-stage .fz-clock{position:relative;font-family:-apple-system,"SF Pro Display","Segoe UI",Roboto,"Noto Sans SC",sans-serif;font-size:18.5vw;font-weight:300;letter-spacing:-.01em;line-height:.95;color:#fff;text-shadow:0 2px 20px rgba(0,0,0,.3)}
+.fz-ring .fz-stage .fz-tag{margin-top:11px;font-size:11px;letter-spacing:4px;text-indent:4px}
+.fz-ring.fz-long .fz-stage .fz-clock{font-size:12.5vw}
+/* 样式三：双行 —— 分 / 秒上下两行，整块约占 2/3 屏高 */
+.fz-stack .fz-stage{top:44%}
+.fz-stack .fz-stage .fz-clock{display:none}
+.fz-stack-box{position:relative;display:flex;flex-direction:column;align-items:center;font-family:-apple-system,"SF Pro Display","Segoe UI",Roboto,"Noto Sans SC",sans-serif;font-size:min(35vh,78vw);font-weight:300;line-height:.9;letter-spacing:-.03em;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 2px 34px rgba(0,0,0,.34)}
+.fz-stack-box .ln{display:block;height:.9em;line-height:.9}
+.fz-stack-box .colon{position:absolute;left:50%;top:50%;transform:translate(-50%,-54%);font-size:5.2vh;font-weight:300;opacity:.5;letter-spacing:0}
+.fz-stack-box.is-3 .ln{font-size:.66em}
+.fz-stack .fz-stage .fz-tag{position:absolute;left:50%;top:-34px;bottom:auto;transform:translateX(-50%);margin-top:0;font-size:11px;letter-spacing:4px;text-indent:4px;color:rgba(255,255,255,.6);white-space:nowrap}
+@media (max-height:700px){
+  .fz-stack .fz-stage{top:41%}
+  .fz-stack-box{font-size:min(31vh,74vw)}
+}
+/* ---- 专注页样式选择卡（意 → 设置） ---- */
+.fst-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}
+.fst-opt{display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px 7px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--sub);font-size:var(--fs-12);font-family:inherit;line-height:1;cursor:pointer;transition:border-color .15s ease,background .15s ease,color .15s ease}
+.fst-opt:active{transform:scale(.98)}
+.fst-opt.on{border-color:var(--accent);background:var(--acc-08);color:var(--accent);font-weight:700;box-shadow:0 0 0 2px var(--acc-12)}
+.fst-pv{width:100%;height:58px;border-radius:8px;background:linear-gradient(160deg,#1b2a38,#3d5a66 55%,#82959a);display:flex;align-items:center;justify-content:center;color:#fff;overflow:hidden}
+.fst-pv .sr{font-family:"Songti SC","Noto Serif SC",SimSun,serif;font-size:20px;letter-spacing:-.5px;text-shadow:0 1px 6px rgba(0,0,0,.3)}
+.fst-pv .ring{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.26);border-top-color:#fff;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:300;letter-spacing:0;box-shadow:inset 0 0 14px rgba(255,255,255,.06)}
+.fst-pv .st{display:flex;flex-direction:column;align-items:center;font-size:21px;font-weight:300;line-height:.82;letter-spacing:-.02em}
+.fst-pv .st i{display:block;font-style:normal}
+.fst-nm{font-size:var(--fs-12);line-height:1}
 /* 奖励方式：固定 / 按比例 */
 .yi-ratio{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:11px;font-size:var(--fs-12);color:var(--sub)}
 .yi-ratio b{color:var(--text);font-size:var(--fs-13)}
@@ -2780,9 +2814,73 @@ const RewardBridge = (function(){
     tileTimer = setTimeout(function(){ if(typeof openRewardSettings==='function' && !$('#modalRoot').classList.contains('hidden')) openRewardSettings(); renderRewardCard(); }, ms);
   }
 
+  /* 同步/备份用：额度与奖励设置都存原生钱包，不进 appSnapshot 就会丢；apps 还原时只并集不删 */
+  function snapshot(){
+    const o = state();
+    return {
+      balanceMs: Math.max(0, Math.round(num(o.balanceMs)||0)),
+      earnedMs: Math.max(0, Math.round(num(o.earnedMs)||0)),
+      usedMs: Math.max(0, Math.round(num(o.usedMs)||0)),
+      rewardMinutes: clamp(Math.round(num(o.rewardMinutes))||30, 1, 600),
+      enforce: o.enforce!==false,
+      guardOn: o.guardOn!==false,
+      notify: o.notify!==false,
+      tickProfile: (o.tickProfile==='fast'||o.tickProfile==='saver'||o.tickProfile==='ultra') ? o.tickProfile : 'balanced',
+      apps: (Array.isArray(o.apps)?o.apps:[]).filter(a=>a&&a.pkg).map(a=>({pkg:String(a.pkg),label:String(a.label||'')}))
+    };
+  }
+  /* 还原：新 APK 走原生一次落盘（毫秒级余额 + 累计统计）；老 APK 用现有接口尽量对齐（余额取整到分钟）；
+     浏览器里直接写 localStorage。apps 只并入备份里的，不动本机已有受管应用。 */
+  function restore(o){
+    if(!o || typeof o!=='object') return cache;
+    const has = k => Object.prototype.hasOwnProperty.call(o, k);
+    const n = nat();
+    if(n && typeof n.restoreWallet==='function'){
+      try{ const r = parse(n.restoreWallet(JSON.stringify(o))); if(r && r.ok){ cache = r; return r; } }catch(e){}
+    }
+    if(n){
+      const cur = state();
+      if(has('rewardMinutes') && Math.round(num(o.rewardMinutes))!==cur.rewardMinutes) n.setRewardMinutes(clamp(Math.round(num(o.rewardMinutes))||30, 1, 600));
+      if(typeof o.enforce==='boolean' && o.enforce!==(cur.enforce!==false)) n.setEnforce(o.enforce);
+      if(typeof o.guardOn==='boolean' && o.guardOn!==(cur.guardOn!==false)) n.setGuardOn(o.guardOn);
+      if(typeof o.notify==='boolean' && o.notify!==(cur.notify!==false)) n.setNotify(o.notify);
+      if(has('tickProfile') && o.tickProfile && o.tickProfile!==cur.tickProfile) n.setTickProfile(o.tickProfile);
+      if(Array.isArray(o.apps)){
+        const have = {};
+        (cur.apps||[]).forEach(a=>{ if(a&&a.pkg) have[a.pkg]=1; });
+        o.apps.forEach(a=>{ if(a && a.pkg && !have[a.pkg]){ have[a.pkg]=1; try{ n.addApp(String(a.pkg), String(a.label||'')); }catch(e){} } });
+      }
+      if(has('balanceMs')){
+        const want = Math.max(0, Math.round(num(o.balanceMs)||0));
+        const now = Math.max(0, Math.round(num(cur.balanceMs)||0));
+        const delta = Math.round((want - now)/60000);
+        if(delta) n.addMinutes(delta);
+      }
+      cache = state();
+      return cache;
+    }
+    const m = localState();
+    if(has('balanceMs')) m.balanceMs = Math.max(0, Math.round(num(o.balanceMs)||0));
+    if(has('earnedMs')) m.earnedMs = Math.max(0, Math.round(num(o.earnedMs)||0));
+    if(has('usedMs')) m.usedMs = Math.max(0, Math.round(num(o.usedMs)||0));
+    if(has('rewardMinutes')) m.rewardMinutes = clamp(Math.round(num(o.rewardMinutes))||30, 1, 600);
+    if(typeof o.enforce==='boolean') m.enforce = o.enforce;
+    if(typeof o.guardOn==='boolean') m.guardOn = o.guardOn;
+    if(typeof o.notify==='boolean') m.notify = o.notify;
+    if(has('tickProfile')) m.tickProfile = (o.tickProfile==='fast'||o.tickProfile==='saver'||o.tickProfile==='ultra') ? o.tickProfile : 'balanced';
+    if(Array.isArray(o.apps)){
+      const have = {};
+      (m.apps||[]).forEach(a=>{ if(a&&a.pkg) have[a.pkg]=1; });
+      o.apps.forEach(a=>{ if(a && a.pkg && !have[a.pkg]){ have[a.pkg]=1; m.apps.push({pkg:String(a.pkg), label:String(a.label||'')}); } });
+    }
+    saveLocal(m);
+    cache = Object.assign({}, m, { ok:true });
+    return cache;
+  }
+
   return { state, status, checkIn, addMinutes, setRewardMinutes, setEnforce, setGuardOn, setNotify, setTickProfile, openNotifySettings,
            addApp, removeApp, listApps, drainPayments, requestSms,
-           openA11y, openOverlay, openBattery, openAutoStart, fmt };
+           openA11y, openOverlay, openBattery, openAutoStart, fmt, snapshot, restore };
 })();
 
 /* ============ 图片裁剪器 ============
@@ -3301,7 +3399,7 @@ const Yi = (function(){
        中途去设置里改时长或换算法，都不该把已经在走的这一段算错。 */
     return { focusStartAt:0, focusName:'', focusSkill:'', focusMin:0, focusMode:'', focusRatio:0,
       pausedMs:0, focusPausedAt:0,
-      durationMin:15, customMin:0, rewardMode:'fixed', ratio:10,
+      durationMin:15, customMin:0, rewardMode:'fixed', ratio:10, focusStyle:'serif',
       quotes:DEFAULT_QUOTES.slice(),
       jgy:{email:'',secret:'',lastUp:0,lastDown:0,backups:[]}, pendingDown:false };
   }
@@ -3522,7 +3620,19 @@ const Yi = (function(){
 
       <div class="yi-sec">设置</div>
       <div class="yi-card card">
-        <div class="yi-lbl">奖励怎么算</div>
+        <div class="yi-lbl">专注页样式</div>
+        <div class="fst-row">
+          ${FOCUS_STYLES.map(x=>{
+            const on = x.id===focusStyle();
+            const pv = x.id==='ring' ? '<span class="ring">07:37</span>'
+                     : x.id==='stack' ? '<span class="st"><i>07</i><i>37</i></span>'
+                     : '<span class="sr">07:37</span>';
+            return `<button class="fst-opt${on?' on':''}" onclick="Yi.setFocusStyle('${x.id}')" aria-pressed="${on?'true':'false'}"><span class="fst-pv">${pv}</span><span class="fst-nm">${x.name}</span></button>`;
+          }).join('')}
+        </div>
+        <div class="yi-hint" style="margin-top:7px">计时都在正中间，静心提示都在进度条上方；点一下立刻生效。</div>
+
+        <div class="yi-lbl" style="margin-top:16px">奖励怎么算</div>
         <div class="seg-bar" style="margin-top:9px">
           <button class="seg-btn${ratioOn()?'':' active'}" onclick="Yi.setRewardMode('fixed')">固定奖励</button>
           <button class="seg-btn${ratioOn()?' active':''}" onclick="Yi.setRewardMode('ratio')">按比例</button>
@@ -3573,8 +3683,18 @@ const Yi = (function(){
     const pct=run?Math.round(progress()):0;
     const b2=document.getElementById('yiPageBar'), b3=document.getElementById('yiBar2');
     if(b2) b2.style.width=pct+'%'; if(b3) b3.style.width=pct+'%';
-    /* 专注页时间在进度条上方：只刷数字 */
+    /* 专注页按样式刷新：完整读数给自检/读屏，圆盘刷进度弧，双行刷上下两行 */
     set('yiClk',text);
+    const cover=document.getElementById('yiCover');
+    if(cover) cover.classList.toggle('fz-long', text.length>5);
+    const arc=document.getElementById('yiRingArc');
+    if(arc) arc.setAttribute('stroke-dashoffset', (295.31*(1-pct/100)).toFixed(1));
+    const stBox=document.getElementById('yiStackBox');
+    if(stBox){
+      const sp=stackParts(text);
+      set('yiClkTop',sp[0]); set('yiClkBot',sp[1]);
+      stBox.classList.toggle('is-3', sp[0].length>=3);
+    }
   }
   function refresh(){
     renderCard();
@@ -3591,6 +3711,33 @@ const Yi = (function(){
     stopQuoteRot();
     const ov=document.getElementById('yiOverlay');
     if(ov){ ov.classList.add('hidden'); ov.classList.remove('yi-bgmode'); ov.innerHTML=''; }
+  }
+
+  /* 专注页样式：宋体书卷（默认）/ 圆盘 / 双行 */
+  const FOCUS_STYLES = [
+    { id:'serif', name:'宋体书卷' },
+    { id:'ring',  name:'圆盘' },
+    { id:'stack', name:'双行' }
+  ];
+  function focusStyle(){
+    const v=s.focusStyle;
+    return FOCUS_STYLES.some(x=>x.id===v) ? v : 'serif';
+  }
+  function stackParts(text){
+    const p=String(text||'').split(':');
+    let h=0, m=0, sec=0;
+    if(p.length>=3){ h=parseInt(p[0],10)||0; m=parseInt(p[1],10)||0; sec=parseInt(p[2],10)||0; }
+    else { m=parseInt(p[0],10)||0; sec=parseInt(p[1],10)||0; }
+    return [pad(h*60+m), pad(sec)];
+  }
+  function setFocusStyle(id){
+    if(!FOCUS_STYLES.some(x=>x.id===id)) return;
+    s.focusStyle=id; save();
+    const nm=FOCUS_STYLES.find(x=>x.id===id).name;
+    refresh();
+    const ov=document.getElementById('yiOverlay');
+    if(ov && !ov.classList.contains('hidden') && document.getElementById('yiCover')) showFocus(false);
+    toast('专注页样式已换成「'+nm+'」');
   }
 
   /* ---------------- 闭环 ---------------- */
@@ -3621,11 +3768,24 @@ const Yi = (function(){
     const left = preview
       ? `<button class="fz-ico" aria-label="关闭预览" title="关闭预览" onclick="Yi.closeOverlay()">${ICON_CLOSE}</button>`
       : `<button class="fz-ico" id="yiPauseBtn" aria-label="${paused?'继续':'暂停'}" title="${paused?'继续':'暂停'}" onclick="Yi.togglePause()">${paused?ICON_PLAY:ICON_PAUSE}</button>`;
-    return `<div class="yi-full yi-cover" id="yiCover">
-      <div class="fz-quote" id="yiQuote">${esc(q)}</div>
-      <div class="fz-bottom">
-        <div class="fz-clock" id="yiClk">${clock}</div>
+    const st = focusStyle();
+    const long = clock.length > 5;
+    let clockHTML = `<div class="fz-clock" id="yiClk">${clock}</div>`;
+    if(st==='ring'){
+      const off = (295.31*(1-pct/100)).toFixed(1);
+      clockHTML = `<svg class="fz-ring-svg" viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="47"/><circle class="arc" id="yiRingArc" cx="50" cy="50" r="47" transform="rotate(-90 50 50)" stroke-dasharray="295.31" stroke-dashoffset="${off}"/></svg>` + clockHTML;
+    } else if(st==='stack'){
+      const sp = stackParts(clock);
+      clockHTML = `<div class="fz-clock" id="yiClk" style="display:none">${clock}</div>`
+        + `<div class="fz-stack-box${sp[0].length>=3?' is-3':''}" id="yiStackBox"><span class="ln" id="yiClkTop">${sp[0]}</span><span class="ln" id="yiClkBot">${sp[1]}</span><span class="colon">:</span></div>`;
+    }
+    return `<div class="yi-full yi-cover fz-${st}${long?' fz-long':''}" id="yiCover">
+      <div class="fz-stage">
+        ${clockHTML}
         <div class="fz-tag${up||pvRatio?' rt':''}" id="yiTag">${tag}</div>
+      </div>
+      <div class="fz-bottom">
+        <div class="fz-quote" id="yiQuote">${esc(q)}</div>
         <div class="yi-pbar"><i id="yiBar2" style="width:${pct}%"></i></div>
         <div class="fz-row">
           ${left}
@@ -3955,7 +4115,7 @@ const Yi = (function(){
         <button class="btn btn-ghost" style="flex:1;white-space:nowrap" onclick="Yi.syncDown()">下载</button>
         <button class="btn btn-ghost" style="white-space:nowrap" onclick="Yi.openJgySettings()">设置</button>
       </div>
-      ${s.pendingDown?`<div class="yi-confirm">云端数据已读到本机，确认覆盖？会覆盖技能、财富（含短信自动记的账）、健康、职业、日记与「意」的设置。<div class="row" style="gap:8px;margin-top:9px"><button class="yi-btn" onclick="Yi.syncDownYes()">确认覆盖</button><button class="yi-btn ghost" onclick="Yi.syncDownNo()">取消</button></div></div>`:''}
+      ${s.pendingDown?`<div class="yi-confirm">云端数据已读到本机，确认覆盖？会覆盖技能、财富（含短信自动记的账）、健康、职业、日记、「意」的设置与剩余时间。<div class="row" style="gap:8px;margin-top:9px"><button class="yi-btn" onclick="Yi.syncDownYes()">确认覆盖</button><button class="yi-btn ghost" onclick="Yi.syncDownNo()">取消</button></div></div>`:''}
       <div class="yi-sync"><b>上次上传：</b>${j.lastUp?stamp(j.lastUp):'还没有'}　<b>上次恢复：</b>${j.lastDown?stamp(j.lastDown):'还没有'}
         ${j.backups.length?`<div class="yi-backup">本机上传记录：<br>${j.backups.slice(0,4).map(b=>'· '+esc(b)+'<br>').join('')}</div>`:''}
       </div>
@@ -4055,12 +4215,13 @@ const Yi = (function(){
   /* ---------------- 随备份走的「意」设置（不含凭证，也不含进行中的那一段） ---------------- */
   function exportSettings(){
     return { durationMin:clamp(Math.round(num(s.durationMin))||15,1,180),
-             rewardMode:ratioOn()?'ratio':'fixed', ratio:ratioVal(), quotes:quotes() };
+             rewardMode:ratioOn()?'ratio':'fixed', ratio:ratioVal(), quotes:quotes(), focusStyle:focusStyle() };
   }
   function importSettings(o){
     if(!o || typeof o!=='object') return false;
     if(num(o.durationMin)>0) s.durationMin=clamp(Math.round(num(o.durationMin)),1,180);
     if(o.rewardMode==='ratio' || o.rewardMode==='fixed') s.rewardMode=o.rewardMode;
+    if(o.focusStyle && FOCUS_STYLES.some(x=>x.id===o.focusStyle)) s.focusStyle=o.focusStyle;
     if(num(o.ratio)>0) s.ratio=clamp(Math.round(num(o.ratio)),1,30);
     if(Array.isArray(o.quotes)){
       const q=o.quotes.filter(x=>typeof x==='string' && x.trim());
@@ -4080,7 +4241,7 @@ const Yi = (function(){
     setQuote, addQuote, delQuote, resetQuotes,
     jgyCardHTML, saveJgy, openJgySettings, saveJgyForm, syncUp, syncDown, syncDownNo, syncDownYes,
     exportSettings, importSettings,
-    focusing, quotes, ratioOn, ratioVal, ratioGain, ratioPreviewMin, rewardHint, focusHTML };
+    focusStyle, setFocusStyle, focusing, quotes, ratioOn, ratioVal, ratioGain, ratioPreviewMin, rewardHint, focusHTML };
 })();
 
 /* ---- 技能页顶部卡片（保持原有函数名，供 renderSkillPage 调用） ---- */
@@ -8241,6 +8402,8 @@ function appSnapshot(){
     diary: (window.dyAPI && dyAPI.snapshot) ? dyAPI.snapshot() : null
   };
   try{ if(typeof Yi!=='undefined' && Yi.exportSettings) snap.yi = Yi.exportSettings(); }catch(e){}
+  /* 剩余时间与奖励设置存在原生钱包（wallet.json），不在这里带上就同步不到 */
+  try{ if(typeof RewardBridge!=='undefined' && RewardBridge.snapshot) snap.reward = RewardBridge.snapshot(); }catch(e){}
   return snap;
 }
 /* 复制到剪贴板：优先 execCommand（WebView 兼容），失败再用 navigator.clipboard */
@@ -8342,7 +8505,7 @@ function applySnapshot(obj, force, done){
   if(life && !force){
     uiAsk({
       title:'导入会覆盖当前数据',
-      desc:'技能 / 财富 / 健康 / 职业 / 打卡统计会被这份备份替换，日记只做合并。',
+      desc:'技能 / 财富 / 健康 / 职业 / 打卡统计与剩余时间会被这份备份替换，日记只做合并。',
       ok:'继续导入', cancel:'先不导',
       onOk:function(){ applySnapshot(obj, true, done); }
     });
@@ -8377,6 +8540,11 @@ function applySnapshot(obj, force, done){
   }
   /* 「意」的设置（时长 / 奖励方式 / 比例 / 静心提示）：老备份没有这一段，跳过即可 */
   try{ if(obj && obj.yi && typeof Yi!=='undefined' && Yi.importSettings) Yi.importSettings(obj.yi); }catch(e){}
+  /* 剩余时间与奖励设置：老备份没有 reward 段就保持本机余额不动 */
+  if(obj && obj.reward && typeof RewardBridge!=='undefined' && RewardBridge.restore){
+    try{ RewardBridge.restore(obj.reward); }catch(e){}
+    try{ renderRewardCard(); if(currentPage==='yi') renderYiPage(); }catch(e){}
+  }
   if(obj && obj.diary && obj.diary.entries && window.dyAPI && dyAPI.importEntries){
     const r = dyAPI.importEntries(obj.diary.entries);
     if(life) toast('导入完成 · 日记：新增 '+r.added+' 篇 / 更新 '+r.updated+' 篇');
@@ -8399,7 +8567,7 @@ function importAll(file){
 function openDataModal(){
   openModal(`
     <h2>数据管理</h2>
-    <p class="sub" style="margin:4px 0 12px">数据默认只存在本机；导出 / R2 / 坚果云三条路都是把<b>同一份完整备份</b>（含短信自动记的每一笔账）搬出去。建议定期备份，换设备时用导入还原。</p>
+    <p class="sub" style="margin:4px 0 12px">数据默认只存在本机；导出 / R2 / 坚果云三条路都是把<b>同一份完整备份</b>（含短信自动记的每一笔账、剩余时间）搬出去。建议定期备份，换设备时用导入还原。</p>
     <div id="jgyCardBox">${Yi.jgyCardHTML()}</div>
     <div class="card" style="margin-bottom:10px">
       <h3 style="margin-bottom:6px">☁ 云同步 · Cloudflare R2</h3>
@@ -8413,7 +8581,7 @@ function openDataModal(){
     </div>
     <div class="card" style="margin-bottom:10px">
       <h3 style="margin-bottom:6px">${ic('download',15)} 导出全部数据</h3>
-      <div class="sub" style="margin-bottom:10px">导出包含技能、财富、健康、职业与日记的完整 JSON。打包 App 内会生成 .json 文件并弹系统分享面板；电脑浏览器直接下载。</div>
+      <div class="sub" style="margin-bottom:10px">导出包含技能、财富、健康、职业、日记与剩余时间的完整 JSON。打包 App 内会生成 .json 文件并弹系统分享面板；电脑浏览器直接下载。</div>
       <button class="btn btn-primary" onclick="exportAll()">导出全部数据</button>
     </div>
     <div class="card" style="margin-bottom:10px">
@@ -10030,7 +10198,28 @@ if(location.search.indexOf('selftest')>=0){
       toggleLvFieldEdit('text');
       goBack();
     })();
-    ok('专注页无圆环：静心提示居中，时间在进度条上方', (function(){ const h=Yi.focusHTML(false); return h.indexOf('fz-ring')<0 && h.indexOf('id="yiQuote"')>=0 && h.indexOf('id="yiClk"')>=0 && h.indexOf('yiBar2')>=0 && h.indexOf('id="yiClk"')<h.indexOf('yiBar2'); })());
+    ok('专注页：计时在居中舞台，静心提示在进度条上方', (function(){ const h=Yi.focusHTML(false); return h.indexOf('fz-stage')>=0 && h.indexOf('id="yiClk"')>=0 && h.indexOf('fz-bottom')>h.indexOf('id="yiClk"') && h.indexOf('id="yiQuote"')>h.indexOf('fz-bottom') && h.indexOf('id="yiQuote"')<h.indexOf('yiBar2'); })());
+    ok('专注页三套样式：宋体默认 / 圆盘带进度环 / 双行拆两行', (function(){
+      const old=Yi.focusStyle();
+      Yi.setFocusStyle('ring'); const hr=Yi.focusHTML(false);
+      Yi.setFocusStyle('stack'); const hs=Yi.focusHTML(false);
+      Yi.setFocusStyle('serif'); const hd=Yi.focusHTML(false);
+      Yi.setFocusStyle(old);
+      return hr.indexOf('fz-ring')>=0 && hr.indexOf('yiRingArc')>=0
+        && hs.indexOf('fz-stack-box')>=0 && hs.indexOf('id="yiClkTop"')>=0 && hs.indexOf('id="yiClkBot"')>=0
+        && hd.indexOf('fz-serif')>=0 && hd.indexOf('fz-ring')<0 && hd.indexOf('fz-stack-box')<0;
+    })());
+    ok('专注页样式已接入设置与备份：默认宋体且可切', (function(){ return typeof Yi.setFocusStyle==='function' && Yi.exportSettings().focusStyle==='serif'; })());
+    ok('双行样式：超过 99 分钟自动缩字号，读数拆成 125 / 00', (function(){
+      Yi.setFocusStyle('stack'); Yi.setRewardMode('ratio'); Yi.setRatio(10); Yi.setDuration(15); Yi.startFocus('t','');
+      const realNow=Date.now, t0=realNow();
+      Date.now=function(){ return t0+125*60000; };
+      Yi.tick();
+      const top=document.getElementById('yiClkTop'), bot=document.getElementById('yiClkBot'), box=document.getElementById('yiStackBox');
+      const good=!!top && !!bot && top.textContent==='125' && bot.textContent==='00' && !!box && box.classList.contains('is-3');
+      Date.now=realNow; Yi.giveUp(); Yi.setRewardMode('fixed'); Yi.setRatio(10); Yi.setDuration(15); Yi.setFocusStyle('serif');
+      return good;
+    })());
     ok('专注页左下暂停、右下中断（返回走侧边手势）', (function(){ const h=Yi.focusHTML(false); return (h.match(/fz-ico/g)||[]).length===2 && h.indexOf('askGiveUp')>=0 && h.indexOf('Yi.togglePause()')>=0 && h.indexOf('返回')<0; })());
     ok('按比例时右下角变「结束并结算」', (function(){
       Yi.setRewardMode('ratio'); Yi.startFocus('t','');
@@ -10171,6 +10360,30 @@ if(location.search.indexOf('selftest')>=0){
       const back=Yi.ratioOn() && Yi.ratioVal()===7;
       Yi.setRewardMode('fixed'); Yi.setRatio(10); Yi.setDuration(15);
       return back;
+    })());
+    ok('剩余时间与奖励设置随备份往返（毫秒级、含固定奖励/拦截开关）', (function(){
+      const orig = RewardBridge.snapshot();
+      const target = Math.max(0, orig.balanceMs||0) + 7*60000 + 23000;
+      RewardBridge.restore({ balanceMs: target, rewardMinutes: 42, enforce: false });
+      const snap = JSON.stringify(appSnapshot());
+      const has = snap.indexOf('"reward":')>=0 && snap.indexOf('"balanceMs":'+target)>=0;
+      RewardBridge.restore({ balanceMs: 60000, rewardMinutes: 30, enforce: true });
+      applySnapshot(JSON.parse(snap), true);
+      const st = RewardBridge.state();
+      const back = st.balanceMs === target && st.rewardMinutes === 42 && st.enforce === false;
+      RewardBridge.restore(orig);
+      return has && back;
+    })());
+    ok('老备份没有 reward 段时不动本机余额与设置', (function(){
+      const orig = RewardBridge.snapshot();
+      const keep = Math.max(0, orig.balanceMs||0) + 5*60000;
+      RewardBridge.restore({ balanceMs: keep });
+      const old = appSnapshot(); delete old.reward;
+      applySnapshot(JSON.parse(JSON.stringify(old)), true);
+      const st = RewardBridge.state();
+      const kept = st.balanceMs === keep && st.rewardMinutes === orig.rewardMinutes;
+      RewardBridge.restore(orig);
+      return kept;
     })());
     ok('坚果云卡片只留账号与时间，不再罗列路径/历史版本说明', (function(){ const h=Yi.jgyCardHTML();
       return h.indexOf('云端一个文件')<0 && h.indexOf('历史版本')<0 && h.indexOf('根目录不能直接放文件')<0

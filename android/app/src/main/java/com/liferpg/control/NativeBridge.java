@@ -257,6 +257,21 @@ public class NativeBridge {
         return getState();
     }
 
+    /** 还原备份里的剩余时间与奖励设置（同步用），并立刻刷新通知栏读数。 */
+    @JavascriptInterface
+    public String restoreWallet(String json) {
+        try {
+            JSONObject o = new JSONObject(json == null ? "{}" : json);
+            w().restore(o);
+            AppWatcher watcher = GuardState.watcher();
+            if (watcher != null) watcher.refreshShadeNotify();
+            else ShadeNotify.refresh(act, w());
+            return getState();
+        } catch (Exception e) {
+            return fail("restore");
+        }
+    }
+
     /* ---------------- 受管应用 ---------------- */
 
     @JavascriptInterface
